@@ -1,6 +1,6 @@
 /* 결제 결과 페이지 (success.html, fail.html) */
 (() => {
-  const { byId, TIERS, esc, won, svg, thumbHTML, useActionsHTML, fullPrompt } = window.PM;
+  const { byId, esc, won, svg, thumbHTML, useActionsHTML, fullPrompt, bundleItems, tierLabel } = window.PM;
   const store = window.PMStore;
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
@@ -12,7 +12,7 @@
       ${thumbHTML(p)}
       <dl>
         <dt>상품</dt><dd>${esc(p.title)}</dd>
-        <dt>패키지</dt><dd>${esc(TIERS[order.tier] ? TIERS[order.tier].name : '')}</dd>
+        <dt>구성</dt><dd>${esc(tierLabel(p, order.tier))}</dd>
         <dt>금액</dt><dd>${won(order.amount)}</dd>
         <dt>주문번호</dt><dd>${esc(order.orderId)}</dd>${extra}
       </dl>
@@ -45,10 +45,11 @@
       document.title = `결제 완료 · ${p.title} · 프롬마켓`;
       box.innerHTML = `<span class="res-icon">${svg('check', 2.4)}</span>
         <h1>결제가 끝났어요</h1>
-        <p class="lead">전체 프롬프트가 열렸어요. 복사해서 바로 써 보세요.</p>
+        <p class="lead">${p.bundle ? `프롬프트 ${p.bundle.length}개가 모두 열렸어요. 필요한 것부터 열어 보세요.` : '전체 프롬프트가 열렸어요. 복사해서 바로 써 보세요.'}</p>
         ${receiptHTML(p, r.order)}
-        <pre class="prompt-full">${esc(fullPrompt(p))}</pre>
-        ${useActionsHTML(p)}
+        ${p.bundle
+          ? `<ul class="inc-list">${bundleItems(p).map(x => `<li><a class="inc-item" href="./#lib-${x.id}">${thumbHTML(x)}<span class="inc-meta"><b>${esc(x.title)}</b><span>내 프롬프트에서 열기</span></span></a></li>`).join('')}</ul>`
+          : `<pre class="prompt-full">${esc(fullPrompt(p))}</pre>${useActionsHTML(p)}`}
         <p class="tip">[대괄호] 안을 내 자료로 바꿔서 보내면 돼요. 이 프롬프트는 언제든 ‘내 프롬프트’에서 다시 열 수 있어요.</p>
         ${r.demo ? '<p class="mode-note">데모 모드라 토스페이먼츠 서버 승인(confirm) 단계는 건너뛰고 이 브라우저에 구매 기록만 남겼어요. Supabase를 연결하면 서버에서 금액을 검증하고 승인까지 처리해요.</p>' : ''}
         <div class="res-links">

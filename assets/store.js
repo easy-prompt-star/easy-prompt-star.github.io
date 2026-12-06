@@ -2,7 +2,7 @@
    비어 있으면 이 브라우저에만 저장하는 데모 모드(demo)로 동작해요. */
 (function () {
   const cfg = window.PM_CONFIG || {};
-  const { LS, byId, tierPrice, TIERS } = window.PM;
+  const { LS, byId, tierPrice, TIERS, hasTiers } = window.PM;
   const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
   const live = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey);
 
@@ -143,7 +143,30 @@
     emit();
   }
 
-  const owned = id => purchases.find(p => p.productId === id) || null;
+  // 직접 산 상품이거나, 산 패키지에 들어 있는 상품이면 보유한 것으로 봐요
+  const owned = id => {
+    const direct = purchases.find(p => p.productId === id);
+    if (direct) return direct;
+    const pack = purchases.find(p => byId[p.productId] && (byId[p.productId].bundle || []).includes(id));
+    return pack ? { ...pack, productId: id, via: pack.productId } : null;
+  };
+
+  // 내 프롬프트 보관함용: 패키지는 안에 든 프롬프트로 풀어서 보여 줘요
+  const ownedList = () => {
+    const seen = new Set();
+    const out = [];
+    for (const x of purchases) {
+      const p = byId[x.productId];
+      if (!p) continue;
+      const ids = p.bundle ? p.bundle : [p.id];
+      for (const id of ids) {
+        if (seen.has(id) || !byId[id]) continue;
+        seen.add(id);
+        out.push({ ...x, productId: id, via: p.bundle ? p.id : null });
+      }
+    }
+    return out;
+  };
 
   function newOrderId() {
     let rand;
@@ -157,12 +180,13 @@
     need();
     const p = byId[productId];
     if (!p) throw new Error('상품을 찾을 수 없어요.');
+    if (p.free) throw new Error('무료 프롬프트라 결제 없이 바로 볼 수 있어요.');
     if (!user) throw new Error('로그인이 필요해요.');
-    const t = TIERS[tier] ? tier : 0;
+    const t = hasTiers(p) && TIERS[tier] ? tier : 0;
     const amount = tierPrice(p, TIERS[t]);
     const order = {
       orderId: newOrderId(), productId, tier: t, amount,
-      orderName: `${p.title} (${TIERS[t].name})`.slice(0, 100),
+      orderName: (hasTiers(p) ? `${p.title} (${TIERS[t].name})` : p.title).slice(0, 100),
       userId: user.id, createdAt: new Date().toISOString(),
     };
     if (live) {
@@ -223,7 +247,7 @@
     ready,
     get user() { return user; },
     get purchases() { return purchases; },
-    owned,
+    owned, ownedList,
     subscribe(fn) { subs.add(fn); return () => subs.delete(fn); },
     signUp, signIn, signInKakao, signOut,
     createOrder, getOrder, confirmPayment,

@@ -1,12 +1,22 @@
 /* 프롬마켓 메인 페이지 */
 (() => {
-  const { CATS, PRODUCTS: P, TIERS, byId, esc, won, svg, catLabel, tierPrice, thumbHTML, toast, LS, SS, motion, fmtDate, useActionsHTML, fullPrompt } = window.PM;
+  const { CATS, PRODUCTS: P, TIERS, byId, esc, won, svg, catLabel, tierPrice, thumbHTML, toast, LS, SS, motion, fmtDate, useActionsHTML, fullPrompt,
+    hasTiers, priceLabel, bundleItems, bundleListPrice, tierLabel } = window.PM;
   const store = window.PMStore;
   const $ = id => document.getElementById(id);
 
   const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const ROW1 = ['jeonse-check', 'special-terms', 'house-tour', 'rent-vs-buy'];
-  const ROW2 = ['yearend-check', 'freelancer-tax', 'card-leak', 'salary-split'];
+  /* 연말정산 기획전: 시기별 단계 (월은 1~12) */
+  const SEASON = {
+    pack: 'yearend-pack',
+    phases: [
+      { when: '지금 ~ 12/31', title: '올해 가기 전 절세', note: '12월이 지나면 올해 공제에 못 넣는 것들이 있어요', months: [12], items: ['yearend-before'],
+        tips: ['연금저축·IRP 올해 납입액 확인하기', '남은 기간 결제 수단(신용·체크카드, 현금영수증) 정하기', '기부금·의료비·안경 영수증 모아 두기', '결혼·출산 등 부양가족 변동 메모하기'] },
+      { when: '1월 중순 ~', title: '간소화 자료 점검', note: '홈택스 간소화 자료가 열리면 빠진 공제를 찾아요', months: [1], items: ['yearend-check', 'couple-deduction', 'yearend-situation'] },
+      { when: '2월 ~ 3월', title: '결과 확인과 돌려받기', note: '환급·추가 납부 이유를 보고 지난해 놓친 것도 챙겨요', months: [2, 3], items: ['yearend-result', 'refund-5y'] },
+    ],
+  };
   const NOTE_CATS = new Set(['home', 'tax', 'legal', 'family']);
   const MSG = {
     ask: '판매자 문의는 정식 오픈 때 열려요',
@@ -19,18 +29,24 @@
 
   /* ---------- cards ---------- */
   function badgeHTML(p) {
-    const own = store.owned(p.id) ? '<span class="badge badge-owned">구매함</span>' : '';
+    const own = !p.free && store.owned(p.id) ? '<span class="badge badge-owned">구매함</span>' : '';
+    const free = p.free ? '<span class="badge badge-free">무료</span>' : '';
     const b = p.badge;
-    if (!b) return own;
-    const cls = b === 'BEST' ? 'badge-best' : b === 'NEW' ? 'badge-new' : 'badge-season';
-    return own + `<span class="badge ${cls}">${esc(b)}</span>`;
+    if (!b) return own + free;
+    const cls = b === 'BEST' ? 'badge-best' : b === 'NEW' ? 'badge-new' : b === '세트' ? 'badge-set' : 'badge-season';
+    return own + free + `<span class="badge ${cls}">${esc(b)}</span>`;
+  }
+
+  function actionHTML(p) {
+    if (p.free) return `<button type="button" class="quick-buy" data-open="${p.id}" aria-label="${esc(p.title)} 무료로 보기">무료로 보기</button>`;
+    if (store.owned(p.id)) return p.bundle
+      ? '<a class="quick-buy" href="#library">바로 열기</a>'
+      : `<a class="quick-buy" href="#lib-${p.id}">바로 열기</a>`;
+    return `<button type="button" class="quick-buy" data-buy="${p.id}" aria-label="${esc(p.title)} 바로 구매">바로 구매</button>`;
   }
 
   function cardHTML(p) {
-    const own = store.owned(p.id);
-    const action = own
-      ? `<a class="quick-buy" href="#lib-${p.id}">바로 열기</a>`
-      : `<button type="button" class="quick-buy" data-buy="${p.id}" aria-label="${esc(p.title)} 바로 구매">바로 구매</button>`;
+    const action = actionHTML(p);
     return `<article class="card">
       ${thumbHTML(p)}
       <button type="button" class="card-hit" data-open="${p.id}" aria-label="${esc(p.title)} 자세히 보기"></button>
@@ -39,7 +55,7 @@
         <div class="badges">${badgeHTML(p)}</div>
         <h3 class="card-title">${esc(p.title)}</h3>
         <div class="rating"><span class="st" aria-hidden="true">★</span><span class="sr">평점</span>${p.rating.toFixed(1)}<span class="cnt">(${p.reviews.toLocaleString('ko-KR')})</span></div>
-        <div class="price-row"><span class="price">${won(p.price)}~</span>${action}</div>
+        <div class="price-row"><span class="price">${priceLabel(p)}</span>${action}</div>
         <div class="seller"><span class="ava" aria-hidden="true">${esc(p.seller[0])}</span>${esc(p.seller)}</div>
       </div>
     </article>`;
@@ -84,7 +100,65 @@
 
   function renderRows() {
     $('row1').innerHTML = ROW1.map(id => cardHTML(byId[id])).join('');
-    $('row2').innerHTML = ROW2.map(id => cardHTML(byId[id])).join('');
+  }
+
+  /* ---------- 연말정산 기획전 ---------- */
+  function miniHTML(p) {
+    return `<article class="mini">
+      <div class="mini-th">${thumbHTML(p)}</div>
+      <div class="mini-body">
+        <div class="badges">${badgeHTML(p)}</div>
+        <h4 class="mini-title">${esc(p.title)}</h4>
+        <div class="price-row"><span class="price">${priceLabel(p)}</span>${actionHTML(p)}</div>
+      </div>
+      <button type="button" class="card-hit" data-open="${p.id}" aria-label="${esc(p.title)} 자세히 보기"></button>
+    </article>`;
+  }
+
+  function seasonState(now = new Date()) {
+    const m = now.getMonth() + 1;
+    const idx = SEASON.phases.findIndex(ph => ph.months.includes(m));
+    let msg;
+    if (m === 12) {
+      const today = new Date(now.getFullYear(), 11, now.getDate());
+      const d = Math.round((new Date(now.getFullYear(), 11, 31) - today) / 86400000);
+      msg = d === 0 ? '오늘이 <b>올해 절세 마감일</b>이에요' : `12월 31일 절세 마감까지 <b>D-${d}</b>`;
+    } else if (m === 1) msg = '지금은 <b>간소화 자료 점검</b> 시기예요';
+    else if (m === 2 || m === 3) msg = '지금은 <b>결과 확인</b> 시기예요';
+    else msg = '미리 준비할수록 <b>13월의 월급</b>이 달라져요';
+    return { idx, msg, urgent: m === 12 };
+  }
+
+  function renderSeason() {
+    const { idx, msg, urgent } = seasonState();
+    $('seasonDday').innerHTML = msg;
+    $('seasonDday').classList.toggle('urgent', urgent);
+    $('phases').innerHTML = SEASON.phases.map((ph, i) => `<li class="phase${i === idx ? ' is-now' : ''}">
+        <div class="phase-head">
+          <span class="phase-when"><i class="phase-dot" aria-hidden="true"></i>${esc(ph.when)}${i === idx ? '<em class="now-pill">지금</em>' : ''}</span>
+          <h3>${esc(ph.title)}</h3>
+          <p>${esc(ph.note)}</p>
+        </div>
+        <div class="phase-list">${ph.items.map(id => miniHTML(byId[id])).join('')}</div>
+        ${ph.tips ? `<div class="phase-tips"><b>12월에 할 일</b><ul>${ph.tips.map(t => `<li>${svg('check', 2.4)}<span>${esc(t)}</span></li>`).join('')}</ul></div>` : ''}
+      </li>`).join('');
+    const pk = byId[SEASON.pack];
+    const list = bundleListPrice(pk);
+    const own = store.owned(pk.id);
+    $('pack').innerHTML = `
+      <div class="pack-th">${thumbHTML(pk)}</div>
+      <div class="pack-body">
+        <p class="pack-eyebrow">세트로 사면 ${Math.round((1 - pk.price / list) * 100)}% 아껴요</p>
+        <h3>${esc(pk.title)}</h3>
+        <ul class="pack-items">${bundleItems(pk).map(x => `<li>${svg('check', 2.4)}<span>${esc(x.title)}</span></li>`).join('')}</ul>
+      </div>
+      <div class="pack-buy">
+        <div class="pack-price"><s><span class="sr">따로 사면</span>${won(list)}</s><b>${won(pk.price)}</b></div>
+        ${own
+          ? '<a class="btn btn-primary btn-lg" href="#library">내 프롬프트에서 열기</a>'
+          : `<button type="button" class="btn btn-primary btn-lg" data-buy="${pk.id}">패키지 바로 구매</button>`}
+        <button type="button" class="btn btn-line btn-lg" data-open="${pk.id}">구성 자세히 보기</button>
+      </div>`;
   }
 
   function renderStatic() {
@@ -106,7 +180,7 @@
     });
   }
 
-  const renderCards = () => { renderRows(); renderGrid(); renderHeroBuy(); };
+  const renderCards = () => { renderRows(); renderSeason(); renderGrid(); renderHeroBuy(); };
 
   /* ---------- search & filters ---------- */
   const inputs = [$('q-top'), $('q-hero')];
@@ -131,7 +205,11 @@
   }
 
   function startBuy(id, tier = 0) {
-    if (store.owned(id)) { location.hash = 'lib-' + id; return; }
+    const p = byId[id];
+    if (!p) return;
+    if (p.free) { openDetail(id); return; }
+    if (!hasTiers(p)) tier = 0;
+    if (store.owned(id)) { location.hash = p.bundle ? 'library' : 'lib-' + id; return; }
     if (!store.user) {
       SS.set('pm.intent', { productId: id, tier });
       window.PMAuth.open({
@@ -153,41 +231,90 @@
     return Number(c ? c.value : 0);
   };
 
+  const liCheck = text => `<li>${svg('check', 2.4)}<span>${esc(text)}</span></li>`;
+
   function updateTier() {
     if (!current) return;
-    const t = TIERS[selectedTier()];
-    const price = won(tierPrice(current, t));
-    $('tPrice').textContent = price;
-    $('tSum').textContent = t.sum;
-    $('tIncl').innerHTML = t.incl.map(x => `<li>${svg('check', 2.4)}<span>${esc(x)}</span></li>`).join('');
-    $('tUpd').textContent = t.upd;
+    const p = current;
+    let price;
+    let name;
+    if (p.bundle) {
+      const list = bundleListPrice(p);
+      price = won(p.price);
+      name = '패키지';
+      $('tPrice').textContent = price;
+      $('tSum').textContent = `따로 사면 ${won(list)}, 세트로 사면 ${won(list - p.price)} 아껴요`;
+      $('tIncl').innerHTML = bundleItems(p).map(x => liCheck(x.title)).join('');
+      $('tUpd').textContent = '1년';
+    } else {
+      const t = TIERS[selectedTier()];
+      price = won(tierPrice(p, t));
+      name = t.name;
+      $('tPrice').textContent = price;
+      $('tSum').textContent = t.sum;
+      $('tIncl').innerHTML = t.incl.map(liCheck).join('');
+      $('tUpd').textContent = t.upd;
+    }
     $('buyBtn').textContent = `${price} 결제하기`;
-    if (!store.owned(current.id)) {
-      $('bTier').textContent = t.name;
+
+    const bar = $('barBuy');
+    delete bar.dataset.copy;
+    const own = !p.free && store.owned(p.id);
+    if (p.free) {
+      $('bTier').textContent = '무료 프롬프트';
+      $('bPrice').textContent = '0원';
+      bar.textContent = '복사하기';
+      bar.dataset.copy = p.id;
+    } else if (own) {
+      $('bTier').textContent = '구매함';
+      $('bPrice').textContent = own.via ? '패키지' : tierLabel(p, own.tier);
+      bar.textContent = '바로 열기';
+    } else {
+      $('bTier').textContent = name;
       $('bPrice').textContent = price;
-      $('barBuy').textContent = '결제하기';
+      bar.textContent = '결제하기';
     }
   }
 
-  function renderOwnership() {
+  function renderDetailState() {
     const p = current;
-    const own = store.owned(p.id);
-    ['buyArea', 'tierCard', 'buyActions', 'assure'].forEach(id => { $(id).hidden = !!own; });
+    const own = p.free ? null : store.owned(p.id);
+    const open = Boolean(p.free || own);
+    $('buyArea').hidden = open || !hasTiers(p);
+    ['tierCard', 'buyActions', 'assure'].forEach(id => { $(id).hidden = open; });
     $('ownedArea').hidden = !own;
-    const lockedFrom = own ? p.prompt.length : p.show;
-    $('dPreview').innerHTML = p.prompt.map((l, i) => i < lockedFrom
-      ? `<li><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`
-      : `<li class="lk" aria-hidden="true"><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`).join('');
-    $('dPvTitle').textContent = own ? '전체 프롬프트' : '프롬프트 미리보기';
-    $('dLockBar').hidden = !!own;
-    $('dLock').textContent = `나머지 ${p.prompt.length - p.show}줄은 결제하면 바로 열려요`;
-    $('dUse').innerHTML = own ? useActionsHTML(p) : '';
+    $('freeBox').hidden = !p.free;
+
+    if (p.bundle) {
+      $('dPv').hidden = true;
+      $('dIncluded').hidden = false;
+      $('dPvTitle').textContent = `포함된 프롬프트 ${p.bundle.length}개`;
+      $('dIncluded').innerHTML = bundleItems(p).map(x => `<li>
+          <button type="button" class="inc-item" data-open="${x.id}">
+            ${thumbHTML(x)}
+            <span class="inc-meta"><b>${esc(x.title)}</b><span>따로 사면 ${priceLabel(x)}</span></span>
+          </button>
+        </li>`).join('');
+      $('dUse').innerHTML = '';
+    } else {
+      $('dPv').hidden = false;
+      $('dIncluded').hidden = true;
+      const lockedFrom = open ? p.prompt.length : p.show;
+      $('dPreview').innerHTML = p.prompt.map((l, i) => i < lockedFrom
+        ? `<li><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`
+        : `<li class="lk" aria-hidden="true"><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`).join('');
+      $('dLines').textContent = `${p.prompt.length}줄`;
+      $('dPvTitle').textContent = p.free ? '전체 프롬프트 (무료 공개)' : own ? '전체 프롬프트' : '프롬프트 미리보기';
+      $('dLockBar').hidden = open;
+      $('dLock').textContent = `나머지 ${p.prompt.length - p.show}줄은 결제하면 바로 열려요`;
+      $('dUse').innerHTML = open ? useActionsHTML(p) : '';
+    }
+
     if (own) {
-      $('ownedInfo').textContent = `${TIERS[own.tier] ? TIERS[own.tier].name : ''} · ${fmtDate(own.at)} 구매`;
-      $('ownedOpen').href = '#lib-' + p.id;
-      $('bTier').textContent = '구매함';
-      $('bPrice').textContent = TIERS[own.tier] ? TIERS[own.tier].name : '';
-      $('barBuy').textContent = '바로 열기';
+      $('ownedInfo').textContent = own.via
+        ? `${byId[own.via].title}에 들어 있어요 · ${fmtDate(own.at)} 구매`
+        : `${tierLabel(p, own.tier)} · ${fmtDate(own.at)} 구매`;
+      $('ownedOpen').href = p.bundle ? '#library' : '#lib-' + p.id;
     }
     updateTier();
   }
@@ -208,14 +335,13 @@
       </div>`;
     $('dDesc').textContent = p.desc;
     $('dWho').innerHTML = p.who.map(w => `<li><span class="ck">${svg('check', 3)}</span><span>${esc(w)}</span></li>`).join('');
-    $('dLines').textContent = `${p.prompt.length}줄`;
     $('dExIn').textContent = p.ex.in;
     $('dExOut').textContent = p.ex.out;
     $('dNote').hidden = !NOTE_CATS.has(p.cat);
     const n = P.filter(x => x.seller === p.seller).length;
     $('dSeller').innerHTML = `<span class="ava" aria-hidden="true">${esc(p.seller[0])}</span><div><b>${esc(p.seller)}</b>이 판매자의 프롬프트 ${n}개</div>`;
     $('tier-basic').checked = true;
-    renderOwnership();
+    renderDetailState();
     $('dMain').scrollTop = 0;
     $('dBody').scrollTop = 0;
     if (!dlg.open) {
@@ -241,8 +367,8 @@
   });
   $('buyBtn').addEventListener('click', () => { if (current) startBuy(current.id, selectedTier()); });
   $('barBuy').addEventListener('click', () => {
-    if (!current) return;
-    if (store.owned(current.id)) location.hash = 'lib-' + current.id;
+    if (!current || current.free) return; // 무료는 data-copy로 복사돼요
+    if (store.owned(current.id)) location.hash = current.bundle ? 'library' : 'lib-' + current.id;
     else startBuy(current.id, selectedTier());
   });
 
@@ -258,7 +384,7 @@
       </div>`;
       return;
     }
-    const items = store.purchases.filter(x => byId[x.productId]);
+    const items = store.ownedList();
     if (!items.length) {
       body.innerHTML = `<div class="lib-empty">
         <p>아직 구매한 프롬프트가 없어요. 결과 예시를 보고 마음에 드는 걸 골라 보세요.</p>
@@ -269,7 +395,7 @@
     const openId = focusId || items[0].productId;
     body.innerHTML = `<div class="lib-list">${items.map(x => {
       const p = byId[x.productId];
-      const t = TIERS[x.tier] ? TIERS[x.tier].name : '';
+      const t = x.via ? byId[x.via].title : tierLabel(p, x.tier);
       return `<details class="lib-item" id="libitem-${p.id}"${p.id === openId ? ' open' : ''}>
         <summary>
           ${thumbHTML(p)}
@@ -332,6 +458,11 @@
     if (d.q) { setQ(d.q); jump(); return; }
     if (d.toast) { toast(MSG[d.toast]); return; }
     if ('reset' in d) { setCat('all'); return; }
+    if (d.jumpTo) {
+      if (d.close) $(d.close).close();
+      $(d.jumpTo).scrollIntoView({ behavior: motion(), block: 'start' });
+      return;
+    }
     if (d.close) { $(d.close).close(); return; }
     if ('authOpen' in d) { window.PMAuth.open({ tab: 'signin' }); return; }
     if ('jumpSell' in d) { $('sell').scrollIntoView({ behavior: motion(), block: 'start' }); return; }
@@ -357,7 +488,7 @@
 
   store.subscribe(() => {
     renderCards();
-    if (dlg.open && current) renderOwnership();
+    if (dlg.open && current) renderDetailState();
     if (lib.open) renderLibrary();
   });
 

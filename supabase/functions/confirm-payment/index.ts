@@ -65,8 +65,13 @@ Deno.serve(async (req) => {
   if (order.status === "DONE") return json({ ok: true, productId: order.product_id, tier: order.tier, already: true });
 
   // 금액 검증: 브라우저가 보낸 값이 아니라 서버 가격표로 계산한 금액과 비교해요.
-  const { data: product } = await admin.from("products").select("price").eq("id", order.product_id).maybeSingle();
+  const { data: product } = await admin.from("products").select("price, has_tiers").eq("id", order.product_id).maybeSingle();
   if (!product) return json({ ok: false, error: "ORDER_NOT_FOUND" }, 404);
+  // 무료 상품은 결제 대상이 아니고, 패키지처럼 등급이 없는 상품은 tier 0만 허용해요.
+  if (product.price <= 0 || (!product.has_tiers && order.tier !== 0)) {
+    await admin.from("orders").update({ status: "AMOUNT_MISMATCH" }).eq("order_id", orderId);
+    return json({ ok: false, error: "AMOUNT_MISMATCH" }, 400);
+  }
   const expected = tierPrice(product.price, order.tier);
   if (amount !== expected || order.amount !== expected) {
     await admin.from("orders").update({ status: "AMOUNT_MISMATCH" }).eq("order_id", orderId);

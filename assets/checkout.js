@@ -1,6 +1,6 @@
 /* 주문하기 페이지: 토스페이먼츠 결제위젯(SDK v2) */
 (() => {
-  const { byId, TIERS, esc, won, svg, thumbHTML, tierPrice } = window.PM;
+  const { byId, TIERS, esc, won, svg, thumbHTML, tierPrice, hasTiers, bundleItems, bundleListPrice, tierLabel } = window.PM;
   const store = window.PMStore;
   const cfg = window.PM_CONFIG || {};
   const $ = id => document.getElementById(id);
@@ -20,7 +20,19 @@
     return;
   }
 
-  let tier = Math.min(2, Math.max(0, parseInt(q.get('tier'), 10) || 0));
+  if (p.free) {
+    $('co').innerHTML = `<div class="res-card">
+      <span class="res-icon">${svg('check', 2.4)}</span>
+      <h1>무료 프롬프트예요</h1>
+      <p class="lead">${esc(p.title)}은 결제 없이 바로 볼 수 있어요.</p>
+      <div class="res-links"><a class="btn btn-primary" href="./#p-${p.id}">전체 프롬프트 보기</a></div>
+    </div>`;
+    return;
+  }
+
+  const tiered = hasTiers(p);
+  let tier = tiered ? Math.min(2, Math.max(0, parseInt(q.get('tier'), 10) || 0)) : 0;
+  $('coTiers').hidden = !tiered;
   let widgets = null;
   let widgetsFor = null;
   let initing = null;
@@ -31,11 +43,21 @@
   document.title = `주문하기 · ${p.title} · 프롬마켓`;
 
   function renderItem() {
-    const t = TIERS[tier];
-    $('coItem').innerHTML = `${thumbHTML(p)}<div><b>${esc(p.title)}</b><span>${esc(p.seller)} · ${esc(t.name)} 패키지</span></div>`;
-    $('co-tier-' + tier).checked = true;
-    $('coIncl').innerHTML = t.incl.map(x => `<li>${svg('check', 2.4)}<span>${esc(x)}</span></li>`).join('');
-    $('sumItem').textContent = won(amount());
+    const li = x => `<li>${svg('check', 2.4)}<span>${esc(x)}</span></li>`;
+    if (p.bundle) {
+      const list = bundleListPrice(p);
+      $('coItem').innerHTML = `${thumbHTML(p)}<div><b>${esc(p.title)}</b><span>${esc(p.seller)} · 프롬프트 ${p.bundle.length}개 세트</span></div>`;
+      $('coIncl').innerHTML = bundleItems(p).map(x => li(x.title)).join('');
+      $('sumItem').textContent = won(list);
+      $('sumDiscLabel').textContent = '세트 할인';
+      $('sumDisc').textContent = '-' + won(list - p.price);
+    } else {
+      const t = TIERS[tier];
+      $('coItem').innerHTML = `${thumbHTML(p)}<div><b>${esc(p.title)}</b><span>${esc(p.seller)} · ${esc(tierLabel(p, tier))} 패키지</span></div>`;
+      $('co-tier-' + tier).checked = true;
+      $('coIncl').innerHTML = t.incl.map(li).join('');
+      $('sumItem').textContent = won(amount());
+    }
     $('sumTotal').textContent = won(amount());
     if (!paying) $('payBtn').textContent = `${won(amount())} 결제하기`;
   }
@@ -120,8 +142,8 @@
     const own = store.owned(p.id);
     if (own) {
       $('coBuyer').innerHTML = `<div class="gate">
-        <p><b>${esc(u.name)}</b>님은 이미 이 프롬프트를 구매했어요.</p>
-        <a class="btn btn-primary" href="./#lib-${p.id}">내 프롬프트에서 열기</a>
+        <p><b>${esc(u.name)}</b>님은 이미 ${own.via ? `${esc(byId[own.via].title)}로` : '이 프롬프트를'} 구매했어요.</p>
+        <a class="btn btn-primary" href="./${p.bundle ? '#library' : '#lib-' + p.id}">내 프롬프트에서 열기</a>
       </div>`;
       $('payBlock').hidden = true;
       setReady(false);

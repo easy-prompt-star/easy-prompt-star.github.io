@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=20261206c">
 </head>
 <body>
 
@@ -17,7 +17,7 @@
   <div class="wrap strip-in">
     <span class="strip-tag">12월</span>
     <span>연말정산 시즌이에요. 공제 놓치기 전에</span>
-    <button type="button" class="strip-link" data-cat="tax" data-jump>세금 프롬프트 모아보기 →</button>
+    <button type="button" class="strip-link" data-jump-to="yearend">연말정산 기획전 보기 →</button>
   </div>
 </div>
 
@@ -114,6 +114,21 @@
     </div>
   </section>
 
+  <section class="season" id="yearend" aria-labelledby="season-title">
+    <div class="wrap season-in">
+      <div class="season-head">
+        <div class="season-copy">
+          <p class="eyebrow">연말정산 기획전</p>
+          <h2 id="season-title">13월의 월급, 시기별로 챙기세요</h2>
+          <p>12월에 할 일, 1월에 할 일, 2월에 할 일이 달라요. 지금 해야 할 것부터 순서대로 모았어요.</p>
+        </div>
+        <p class="dday" id="seasonDday"></p>
+      </div>
+      <ol class="phases" id="phases"></ol>
+      <div class="pack" id="pack"></div>
+    </div>
+  </section>
+
   <section class="wrap tiles-sec" aria-label="카테고리 바로가기">
     <div class="tiles" id="tiles"></div>
   </section>
@@ -124,14 +139,6 @@
       <p>보증금이 걸린 계약이에요. 결과 예시를 먼저 보고 고르세요.</p>
     </div>
     <div class="row-cards" id="row1"></div>
-  </section>
-
-  <section class="wrap curated" aria-labelledby="row2-title">
-    <div class="curated-side">
-      <h2 id="row2-title">12월엔 <br><em>연말정산부터</em> <br>챙겨요</h2>
-      <p>1월 회사 제출 전에 빠진 공제와 새는 돈을 같이 점검해요.</p>
-    </div>
-    <div class="row-cards" id="row2"></div>
   </section>
 
   <section class="wrap sec" id="all" aria-labelledby="gridTitle">
@@ -205,11 +212,12 @@
         </section>
         <section class="blk">
           <h3 id="dPvTitle">프롬프트 미리보기</h3>
-          <div class="pv">
+          <div class="pv" id="dPv">
             <div class="pv-bar"><span>prompt.txt</span><span id="dLines"></span></div>
             <ol class="pv-lines" id="dPreview"></ol>
             <div class="pv-lock" id="dLockBar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span id="dLock"></span></div>
           </div>
+          <ul class="inc-list" id="dIncluded" hidden></ul>
           <div id="dUse"></div>
         </section>
         <section class="blk">
@@ -248,6 +256,11 @@
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>복사 버튼과 ChatGPT·Claude 바로 열기를 드려요</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>카드·계좌이체·간편결제를 쓸 수 있어요</li>
         </ul>
+        <div class="owned-box" id="freeBox" hidden>
+          <b>무료로 공개한 프롬프트예요</b>
+          <p>결제 없이 전체 프롬프트를 바로 복사해서 쓰면 돼요. 마음에 들면 시기별 유료 프롬프트도 둘러보세요.</p>
+          <button type="button" class="btn btn-line btn-lg" data-jump-to="yearend" data-close="detail">연말정산 기획전 보기</button>
+        </div>
         <div class="owned-box" id="ownedArea" hidden>
           <b>구매한 프롬프트예요</b>
           <p id="ownedInfo"></p>
@@ -273,10 +286,10 @@
   </div>
 </dialog>
 
-<script src="assets/config.js"></script>
-<script src="assets/shared.js"></script>
-<script src="assets/store.js"></script>
-<script src="assets/auth-ui.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/config.js?v=20261206c"></script>
+<script src="assets/shared.js?v=20261206c"></script>
+<script src="assets/store.js?v=20261206c"></script>
+<script src="assets/auth-ui.js?v=20261206c"></script>
+<script src="assets/app.js?v=20261206c"></script>
 </body>
 </html>

@@ -162,7 +162,7 @@
           <button type="button" class="btn btn-primary btn-sm" data-auth="signup">회원가입</button>`;
         return;
       }
-      const n = store.purchases.length;
+      const n = store.ownedList().length;
       el.innerHTML = `
         <a class="nav-link hide-xs" href="./#library">내 프롬프트${n ? ` <b>${n}</b>` : ''}</a>
         <div class="acct-menu">
