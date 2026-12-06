@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23131817'/%3E%3Crect x='13' y='8' width='7' height='16' rx='1.5' fill='%233CCB98'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>프롬잇</title>
+<meta name="description" content="전세 계약, 예산 관리, 연말정산처럼 생활에 바로 쓰는 프롬프트를 사고파는 마켓 시안">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 마켓 첫 화면 — 고정 헤더+카테고리 레일 / 히어로(헤드라인·검색 | 실제 진단 결과 데모) / 판매자 광고형 썸네일 카드 그리드 / 상세는 모달 */
+:root{
+  --bg:#FFFFFF;
+  --surface:#F3F6F5;
+  --surface-2:#E7EDEB;
+  --line:#DEE5E2;
+  --ink:#131817;
+  --ink-2:#38423F;
+  --muted:#5F6C69;
+  --accent:#0A7A5A;
+  --accent-hover:#086A4E;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#E1F2EB;
+  --star:#E39408;
+  --danger:#C93A2B;
+  --danger-soft:#FBE8E5;
+  --warn:#9E6305;
+  --warn-soft:#FBF0D9;
+  --strip:#131817;
+  --strip-ink:#E6EEEB;
+  --shadow:0 1px 2px rgba(19,24,23,.05),0 12px 32px rgba(19,24,23,.08);
+  --font-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-display:"Black Han Sans","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --font-mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1211; --surface:#161C1A; --surface-2:#1F2725; --line:#2A3330;
+    --ink:#EAF1EE; --ink-2:#C2CEC9; --muted:#8E9C98;
+    --accent:#3CCB98; --accent-hover:#5ED8AC; --accent-ink:#04231A; --accent-soft:#12302A;
+    --star:#F5B040; --danger:#FF7B69; --danger-soft:#3A1B17; --warn:#F0B44C; --warn-soft:#372A12;
+    --strip:#1F2725; --strip-ink:#EAF1EE;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1211; --surface:#161C1A; --surface-2:#1F2725; --line:#2A3330;
+  --ink:#EAF1EE; --ink-2:#C2CEC9; --muted:#8E9C98;
+  --accent:#3CCB98; --accent-hover:#5ED8AC; --accent-ink:#04231A; --accent-soft:#12302A;
+  --star:#F5B040; --danger:#FF7B69; --danger-soft:#3A1B17; --warn:#F0B44C; --warn-soft:#372A12;
+  --strip:#1F2725; --strip-ink:#EAF1EE;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.4);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.55;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+body:has(dialog[open]){overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;letter-spacing:inherit}
+input,select{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+h1,h2,h3{text-wrap:balance}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+[id]{scroll-margin-top:124px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-line{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn-line:hover{border-color:var(--ink-2)}
+.btn-sm{height:36px;padding:0 14px;font-size:13.5px}
+.btn-lg{height:50px;font-size:15px;width:100%}
+
+/* top strip */
+.strip{background:var(--strip);color:var(--strip-ink);font-size:13px}
+.strip-in{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;padding-block:9px;text-align:center}
+.strip-tag{font-family:var(--font-mono);font-size:11px;font-weight:500;padding:1px 8px;border:1px solid currentColor;border-radius:999px;opacity:.85}
+.strip-link{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* header */
+.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.hdr-in{display:flex;align-items:center;gap:18px;height:64px}
+.logo{display:inline-flex;align-items:center;font-family:var(--font-display);font-size:27px;line-height:1;color:var(--ink);text-decoration:none;white-space:nowrap}
+.caret{display:inline-block;width:.38em;height:.86em;margin-left:.12em;border-radius:2px;background:var(--accent);animation:blink 1.1s steps(1) infinite;vertical-align:-0.1em}
+@keyframes blink{50%{opacity:0}}
+.draft{font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;margin-left:-8px}
+.search{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);transition:border-color .15s}
+.search:focus-within{border-color:var(--accent)}
+.search input{flex:1;min-width:0;height:100%;border:0;outline:none;background:transparent;padding:0 18px}
+.search input::placeholder{color:var(--muted)}
+.search button{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink)}
+.search-sm{flex:1;max-width:420px;height:44px;background:var(--surface);border-color:transparent}
+.search-sm:focus-within{background:var(--bg)}
+.hdr-nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+.nav-link{height:36px;padding:0 10px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.nav-link:hover{background:var(--surface)}
+.nav-link b{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.hdr-icon{display:none;width:40px;height:40px;border-radius:50%;place-items:center;color:var(--ink)}
+.catbar{display:flex;gap:2px;height:46px;overflow-x:auto;scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.cat-tab{position:relative;flex:none;padding:0 12px;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.cat-tab:first-child{padding-left:2px}
+.cat-tab:hover{color:var(--ink)}
+.cat-tab[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.cat-tab[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:var(--ink)}
+.cat-tab:first-child[aria-pressed="true"]::after{left:2px}
+
+/* hero */
+.hero{padding-block:44px 32px}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.hero-copy{display:flex;flex-direction:column;gap:14px;min-width:0}
+.eyebrow{margin:0;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
+h1{margin:0;font-size:clamp(27px,3.9vw,44px);line-height:1.28;font-weight:700;letter-spacing:-.035em}
+.hero-sub{margin:0;font-size:16px;color:var(--muted);max-width:34em}
+.search-lg{margin-top:14px;height:60px;border-width:2px;border-color:var(--ink);padding-right:6px;box-shadow:var(--shadow)}
+.search-lg input{font-size:16px;padding-left:22px}
+.search-lg button{width:46px;height:46px;background:var(--accent);color:var(--accent-ink)}
+.search-lg button:hover{background:var(--accent-hover)}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chips-label{font-size:12.5px;color:var(--muted);margin-right:2px}
+.chip{height:32px;padding:0 13px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:500;color:var(--ink-2)}
+.chip:hover{background:var(--surface-2);color:var(--ink)}
+
+.demo{display:flex;flex-direction:column;gap:14px;min-width:0;padding:22px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.demo-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rank{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.demo-name{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.demo-step{display:flex;flex-direction:column;gap:7px}
+.demo-label{font-size:12px;font-weight:600;color:var(--muted)}
+.paste{font-family:var(--font-mono);font-size:13px;padding:12px 14px;border-radius:10px;border:1px dashed var(--line);background:var(--bg);color:var(--ink-2)}
+.diag{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.diag-row{display:grid;grid-template-columns:minmax(0,1fr) auto 50px;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.diag-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.tag{display:block;text-align:center;padding:3px 0;border-radius:6px;font-size:12px;font-weight:700}
+.tag.danger{color:var(--danger);background:var(--danger-soft)}
+.tag.warn{color:var(--warn);background:var(--warn-soft)}
+.tag.ok{color:var(--accent);background:var(--accent-soft)}
+.verdict{margin:0;padding:12px 14px;font-size:13.5px;line-height:1.65;color:var(--ink-2)}
+.caret.sm{width:.5em;height:1em;margin-left:3px;vertical-align:-0.15em}
+.demo-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.demo-note{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* category tiles */
+.tiles-sec{padding-block:4px 12px}
+.tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:12px 2px 10px;border-radius:14px;font-size:13px;font-weight:500;line-height:1.3;color:var(--ink-2);text-align:center}
+.tile:hover{background:var(--surface)}
+.tile[aria-pressed="true"]{color:var(--ink);font-weight:600}
+.tile-ic{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:color-mix(in srgb,var(--hue) 14%,var(--bg));color:var(--hue);transition:transform .15s}
+.tile:hover .tile-ic{transform:translateY(-2px)}
+.tile[aria-pressed="true"] .tile-ic{box-shadow:inset 0 0 0 2px var(--hue)}
+.tile-ic svg{width:28px;height:28px}
+.tile-badge{position:absolute;top:5px;left:calc(50% + 16px);font-size:10px;font-weight:700;line-height:1;padding:4px 6px;border-radius:999px;background:var(--danger);color:var(--bg)}
+.tile-badge.season{background:var(--warn)}
+.tile-badge.new{background:var(--accent)}
+
+/* curated rows */
+.curated{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;padding-block:32px}
+.curated-side{display:flex;flex-direction:column;gap:10px}
+.curated-side h2{margin:0;font-size:24px;line-height:1.38;letter-spacing:-.035em}
+.curated-side h2 em{font-style:normal;color:var(--accent)}
+.curated-side p{margin:0;font-size:13.5px;color:var(--muted)}
+.row-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;min-width:0}
+
+/* cards */
+.card{position:relative;display:flex;flex-direction:column;gap:11px;min-width:0}
+.card-hit{position:absolute;inset:-4px;z-index:1;border-radius:14px}
+.card:hover .thumb{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(127,127,127,.14),var(--shadow)}
+.save{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(10,12,12,.32);color:#FFFFFF;transition:transform .15s}
+.save:hover{transform:scale(1.08)}
+.save path{fill:transparent;stroke:currentColor}
+.save[aria-pressed="true"] path{fill:#FF4D5E;stroke:#FF4D5E}
+.card-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.badges{display:flex;gap:4px;min-height:18px}
+.badge{font-size:10.5px;font-weight:700;letter-spacing:.04em;line-height:18px;padding:0 6px;border-radius:4px}
+.badge-best{background:var(--ink);color:var(--bg)}
+.badge-new{background:var(--accent-soft);color:var(--accent)}
+.badge-season{background:var(--warn-soft);color:var(--warn)}
+.card-title{margin:0;font-size:14.5px;font-weight:500;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
+.rating{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.rating .st{color:var(--star)}
+.rating .cnt{color:var(--muted)}
+.price{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.seller{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.ava{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:700;background:var(--surface-2);color:var(--ink-2)}
+
+/* thumbnails: each one reads like a seller-made ad */
+.thumb{position:relative;width:100%;max-width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--tb);color:var(--tf);container-type:inline-size;box-shadow:inset 0 0 0 1px rgba(127,127,127,.14);transition:transform .2s,box-shadow .2s}
+.th-h{position:absolute;left:8cqi;top:9cqi;right:8cqi;margin:0;font-family:var(--font-display);font-weight:400;font-size:9.6cqi;line-height:1.16;letter-spacing:-.01em;word-break:keep-all}
+.th-h span{display:block;white-space:nowrap}
+.th-h .hl{color:var(--ta)}
+.th-s{position:absolute;left:8cqi;bottom:8cqi;z-index:1;padding:1.5cqi 3.2cqi;border-radius:999px;background:var(--tf);color:var(--tb);font-family:var(--font-ui);font-weight:600;font-size:4.3cqi;line-height:1.35;white-space:nowrap;letter-spacing:-.01em}
+.th-circle{position:absolute;right:-14cqi;bottom:-20cqi;width:56cqi;height:56cqi;border-radius:50%;background:var(--ta)}
+.th-circle::after{content:"›_";position:absolute;left:13cqi;top:11cqi;font-family:var(--font-mono);font-weight:500;font-size:11cqi;line-height:1;color:var(--tb)}
+.th-doc{position:absolute;right:7cqi;bottom:-5cqi;width:30cqi;height:40cqi;padding:6cqi 4cqi;display:flex;flex-direction:column;gap:2.6cqi;border-radius:1.6cqi;background:#FFFFFF;box-shadow:0 1.5cqi 5cqi rgba(0,0,0,.22);transform:rotate(5deg)}
+.th-doc i{display:block;height:1.6cqi;border-radius:1cqi;background:#D5DAE0}
+.th-doc i:nth-child(1){width:80%}
+.th-doc i:nth-child(3){width:62%}
+.th-doc i:nth-child(5){width:44%}
+.th-stamp{position:absolute;right:-4cqi;top:-4cqi;width:12cqi;height:12cqi;border-radius:50%;display:grid;place-items:center;background:var(--ta);color:var(--tb);box-shadow:0 1cqi 2cqi rgba(0,0,0,.2)}
+.th-stamp svg{width:7cqi;height:7cqi}
+.th-chat{position:absolute;right:6cqi;bottom:7cqi;width:34cqi;display:flex;flex-direction:column;align-items:flex-end;gap:2.2cqi}
+.th-chat .b1{display:block;width:24cqi;height:8cqi;border-radius:4cqi 4cqi 1cqi 4cqi;background:color-mix(in srgb,var(--tf) 18%,transparent)}
+.th-chat .b2{display:flex;flex-direction:column;gap:1.8cqi;align-self:flex-start;width:34cqi;padding:3cqi;border-radius:4cqi 4cqi 4cqi 1cqi;background:var(--ta)}
+.th-chat .b2 i{display:block;height:1.5cqi;border-radius:1cqi;background:var(--tb);opacity:.85}
+.th-chat .b2 i:last-child{width:60%}
+
+/* all prompts */
+.sec{padding-block:36px 24px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.sec-title{display:flex;align-items:center;flex-wrap:wrap;gap:10px;min-width:0}
+.sec-title h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.count{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.clear{font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.sort{position:relative;display:inline-flex}
+.sort select{appearance:none;-webkit-appearance:none;height:38px;padding:0 34px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:13.5px;color:var(--ink);cursor:pointer}
+.sort svg{position:absolute;right:11px;top:50%;width:14px;height:14px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:14px;padding:48px 16px;border:1px dashed var(--line);border-radius:16px;text-align:center;color:var(--muted)}
+.empty p{margin:0;max-width:30em}
+
+/* seller band */
+.sell{background:var(--surface);margin-top:40px}
+.sell-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:56px}
+.sell-copy{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.sell-copy h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.36;letter-spacing:-.035em}
+.sell-copy p{margin:0;color:var(--muted);max-width:32em}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.steps li::before{content:counter(s,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-family:var(--font-mono);font-weight:500;font-size:14px}
+.steps b{font-size:15px}
+.steps span{font-size:13.5px;color:var(--muted)}
+
+/* footer */
+.ft{border-top:1px solid var(--line)}
+.ft-in{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding-block:32px 44px;font-size:13px;color:var(--muted)}
+.ft-brand{display:flex;flex-direction:column;gap:8px}
+.ft-brand .logo{font-size:22px}
+.ft-brand p,.ft-notes p{margin:0}
+.ft-notes{display:flex;flex-direction:column;gap:8px;max-width:62em}
+
+/* detail dialog */
+dialog.detail{padding:0;border:0;margin:auto;width:min(1000px,calc(100vw - 48px));height:min(86vh,840px);max-width:none;max-height:none;border-radius:18px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog.detail[open]{animation:dlgIn .22s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+dialog.detail::backdrop{background:rgba(8,12,11,.55)}
+.dlg{display:flex;flex-direction:column;height:100%}
+.dlg-top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 12px 24px;border-bottom:1px solid var(--line)}
+.crumb{font-size:13px;font-weight:500;color:var(--muted)}
+.x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--ink-2)}
+.x:hover{background:var(--surface)}
+.dlg-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px}
+.dlg-body{min-width:0;overflow-y:auto;padding:24px 28px 32px;display:flex;flex-direction:column;gap:28px}
+.dlg-buy{overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line);background:var(--surface)}
+.dlg-bar{display:none}
+.dh{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;align-items:center}
+.dh-text{display:flex;flex-direction:column;gap:8px;min-width:0}
+.dh h2{margin:0;font-size:22px;line-height:1.4;letter-spacing:-.03em}
+.dh-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13.5px;color:var(--ink-2)}
+.dh-meta .seller{margin:0}
+.d-desc{margin:0;font-size:15.5px;line-height:1.7;color:var(--ink-2);max-width:40em}
+.blk{display:flex;flex-direction:column;gap:12px}
+.blk h3{margin:0;font-size:16px;font-weight:700;letter-spacing:-.02em}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.checks li{display:flex;align-items:flex-start;gap:10px;font-size:14.5px}
+.checks .ck{flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.checks .ck svg{width:12px;height:12px}
+.pv{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.pv-bar{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.pv-lines{list-style:none;margin:0;padding:12px 0;font-family:var(--font-mono);font-size:13px;line-height:1.75;color:var(--ink-2);word-break:normal}
+.pv-lines li{display:grid;grid-template-columns:2.4ch minmax(0,1fr);gap:12px;padding:0 14px}
+.ln-no{text-align:right;color:var(--muted);opacity:.75;font-variant-numeric:tabular-nums}
+.pv-lines li.lk .ln-tx{filter:blur(4.5px);user-select:none;-webkit-user-select:none}
+.pv-lock{display:flex;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600}
+.pv-lock svg{width:16px;height:16px;color:var(--accent)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.ex-box{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+.ex-out{background:var(--accent-soft);border-color:transparent}
+.ex-label{font-size:12px;font-weight:600;color:var(--muted)}
+.ex-out .ex-label{color:var(--accent)}
+.ex-box p{margin:0;font-size:14px;line-height:1.6}
+.ex-arrow{align-self:center;color:var(--muted);font-size:18px}
+.d-note{margin:0;padding:12px 14px;border-radius:10px;background:var(--surface);font-size:12.5px;line-height:1.6;color:var(--muted)}
+.tiers{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surface-2)}
+.tiers input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tiers label{padding:9px 0;border-radius:9px;text-align:center;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.tiers input:checked + label{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tiers input:focus-visible + label{outline:2px solid var(--accent);outline-offset:1px}
+.tier-card{display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.tier-price{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tier-sum{margin:0;font-size:13.5px;color:var(--muted)}
+.tier-incl{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:14px}
+.tier-incl li{display:flex;align-items:flex-start;gap:8px}
+.tier-incl svg{flex:none;width:16px;height:16px;margin-top:3px;color:var(--accent)}
+.tier-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding-top:12px;border-top:1px solid var(--line)}
+.tier-meta div{display:flex;flex-direction:column;gap:2px}
+.tier-meta dt{font-size:12px;color:var(--muted)}
+.tier-meta dd{margin:0;font-size:14px;font-weight:600}
+.buy-actions{display:flex;flex-direction:column;gap:8px}
+.seller-box{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.seller-box .ava{width:36px;height:36px;font-size:14px}
+.seller-box b{display:block;font-size:14px;color:var(--ink)}
+.bar-info{display:flex;flex-direction:column;line-height:1.3}
+.bar-info span{font-size:12px;color:var(--muted)}
+.bar-info b{font-size:18px;font-variant-numeric:tabular-nums}
+
+/* toast */
+.toast{position:fixed;inset:auto auto calc(24px + env(safe-area-inset-bottom,0px)) 50%;margin:0;border:0;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:500;text-align:center;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,12px);transition:opacity .2s,transform .2s;pointer-events:none;overflow:visible}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1024px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hero-in{gap:36px}
+}
+@media (max-width:900px){
+  .hero{padding-block:28px 24px}
+  .hero-in{grid-template-columns:1fr;gap:28px}
+  .curated{grid-template-columns:1fr;gap:16px;padding-block:24px}
+  .curated-side h2 br{display:none}
+  .row-cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px}
+  .row-cards .card{flex:0 0 min(240px,62%);scroll-snap-align:start}
+  .sell-in{grid-template-columns:1fr;gap:28px;padding-block:40px}
+}
+@media (max-width:760px){
+  .hdr-in{gap:10px}
+  .search-sm,.hide-m{display:none}
+  .hdr-icon{display:grid}
+  dialog.detail{width:100%;height:100%;margin:0;border-radius:0}
+  .dlg-top{padding:calc(8px + env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+  .dlg-main{display:block;overflow-y:auto}
+  .dlg-body{overflow:visible;padding:20px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+  .dlg-buy{overflow:visible;border-left:0;border-top:1px solid var(--line);padding:20px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+  .buy-actions .btn-primary{display:none}
+  .dlg-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);background:var(--bg);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .dlg-bar .btn{height:46px;padding:0 28px;font-size:15px}
+}
+@media (max-width:720px){
+  .tiles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2px}
+  .ft-in{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
+  .card-title{-webkit-line-clamp:3;font-size:14px}
+  .dh{grid-template-columns:1fr}
+  .dh .thumb{max-width:380px}
+  .ex{grid-template-columns:1fr}
+  .ex-arrow{justify-self:center;transform:rotate(90deg)}
+}
+@media (max-width:420px){
+  .hide-xs{display:none}
+  .draft{margin-left:-4px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<div class="strip">
+  <div class="wrap strip-in">
+    <span class="strip-tag">12월</span>
+    <span>연말정산 시즌이에요. 공제 놓치기 전에</span>
+    <button type="button" class="strip-link" data-cat="tax" data-jump>세금 프롬프트 모아보기 →</button>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#" data-home aria-label="프롬잇 처음으로">프롬잇<span class="caret" aria-hidden="true"></span></a>
+    <span class="draft" title="상품·판매자·가격·평점은 모두 예시 데이터예요">시안</span>
+    <form class="search search-sm js-search" role="search">
+      <label class="sr" for="q-top">프롬프트 검색</label>
+      <input id="q-top" type="search" placeholder="어떤 고민을 정리하고 싶으세요?" autocomplete="off">
+      <button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+    </form>
+    <nav class="hdr-nav" aria-label="주요 메뉴">
+      <button type="button" class="hdr-icon" data-focus-search aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+      <button type="button" class="nav-link hide-m" data-jump-sell>프롬프트 판매하기</button>
+      <button type="button" class="nav-link" data-cat="saved" data-jump>찜 <b id="savedCount">0</b></button>
+      <button type="button" class="nav-link hide-m" data-toast="login">로그인</button>
+      <button type="button" class="btn btn-primary btn-sm hide-xs" data-toast="login">회원가입</button>
+    </nav>
+  </div>
+  <nav class="wrap catbar" id="catbar" aria-label="카테고리"></nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="eyebrow">생활 실전 프롬프트 마켓</p>
+        <h1>전세 계약부터 연말정산까지,<br>복잡한 일은 프롬프트로 정리하세요</h1>
+        <p class="hero-sub">내 자료를 붙여넣으면 체크리스트와 다음 할 일까지 정리해 주는 프롬프트를 모았어요.</p>
+        <form class="search search-lg js-search" role="search">
+          <label class="sr" for="q-hero">프롬프트 검색</label>
+          <input id="q-hero" type="search" placeholder="예: 전세 계약, 연말정산, 가계부" autocomplete="off">
+          <button type="submit" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+        </form>
+        <div class="chips">
+          <span class="chips-label">많이 찾는 키워드</span>
+          <button type="button" class="chip" data-q="전세">전세 계약</button>
+          <button type="button" class="chip" data-q="등기부등본">등기부등본</button>
+          <button type="button" class="chip" data-q="연말정산">연말정산</button>
+          <button type="button" class="chip" data-q="가계부">가계부</button>
+          <button type="button" class="chip" data-q="내용증명">내용증명</button>
+          <button type="button" class="chip" data-q="연봉">연봉 협상</button>
+          <button type="button" class="chip" data-q="쿠팡파트너스">쿠팡파트너스</button>
+        </div>
+      </div>
+
+      <aside class="demo" aria-label="이번 주 1위 프롬프트의 결과 예시">
+        <div class="demo-head">
+          <span class="rank">이번 주 1위</span>
+          <span class="demo-name">전세 계약 안전진단</span>
+        </div>
+        <div class="demo-step">
+          <span class="demo-label">붙여넣은 내용</span>
+          <div class="paste">등기부등본 을구 · 매매 시세 3억 · 보증금 2억 5천</div>
+        </div>
+        <div class="demo-step">
+          <span class="demo-label">프롬프트 결과</span>
+          <div class="diag">
+            <div class="diag-row"><span>전세가율</span><b>83%</b><span class="tag danger">위험</span></div>
+            <div class="diag-row"><span>근저당 채권최고액</span><b>9,600만원</b><span class="tag warn">주의</span></div>
+            <div class="diag-row"><span>신탁·가압류</span><b>없음</b><span class="tag ok">양호</span></div>
+            <p class="verdict">보증금과 채권최고액을 더하면 시세의 115%예요. 계약 전에 보증금 감액이나 보증보험 가입 가능 여부부터 확인하세요.<span class="caret sm" aria-hidden="true"></span></p>
+          </div>
+        </div>
+        <div class="demo-foot">
+          <span class="demo-note">★ 4.9 · 후기 312개 · 9,900원~</span>
+          <button type="button" class="btn btn-primary btn-sm" data-open="jeonse-check">프롬프트 미리보기</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap tiles-sec" aria-label="카테고리 바로가기">
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="wrap curated" aria-labelledby="row1-title">
+    <div class="curated-side">
+      <h2 id="row1-title">첫 전세 계약 <br>앞둔 분들이 <br><em>많이 찾아요</em></h2>
+      <p>보증금이 걸린 계약이에요. 결과 예시를 먼저 보고 고르세요.</p>
+    </div>
+    <div class="row-cards" id="row1"></div>
+  </section>
+
+  <section class="wrap curated" aria-labelledby="row2-title">
+    <div class="curated-side">
+      <h2 id="row2-title">12월엔 <br><em>연말정산부터</em> <br>챙겨요</h2>
+      <p>1월 회사 제출 전에 빠진 공제와 새는 돈을 같이 점검해요.</p>
+    </div>
+    <div class="row-cards" id="row2"></div>
+  </section>
+
+  <section class="wrap sec" id="all" aria-labelledby="gridTitle">
+    <div class="sec-head">
+      <div class="sec-title">
+        <h2 id="gridTitle">전체 프롬프트</h2>
+        <span class="count" id="gridCount">0</span>
+        <button type="button" class="clear" id="clearQ" data-reset hidden>검색 지우기</button>
+      </div>
+      <div class="sort">
+        <label class="sr" for="sort">정렬</label>
+        <select id="sort">
+          <option value="popular">인기순</option>
+          <option value="rating">평점순</option>
+          <option value="price">낮은 가격순</option>
+          <option value="new">신규순</option>
+        </select>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <p id="emptyMsg"></p>
+      <button type="button" class="btn btn-line" data-reset>전체 프롬프트 보기</button>
+    </div>
+  </section>
+</main>
+
+<section class="sell" id="sell" aria-labelledby="sell-title">
+  <div class="wrap sell-in">
+    <div class="sell-copy">
+      <p class="eyebrow">판매자 모집</p>
+      <h2 id="sell-title">인스타에서 나눠 주던 프롬프트, <br>이제 제값 받고 파세요</h2>
+      <p>전체 프롬프트와 결과 예시만 올리면 미리보기와 패키지가 붙은 상품 페이지가 만들어져요.</p>
+      <button type="button" class="btn btn-primary" data-toast="seller">판매자 등록하기</button>
+    </div>
+    <ol class="steps">
+      <li><b>프롬프트 등록</b><span>전체 프롬프트와 입력 예시를 올려요</span></li>
+      <li><b>미리보기 설정</b><span>공개할 줄 수와 결과 예시를 골라요</span></li>
+      <li><b>판매와 정산</b><span>팔린 만큼 매달 정산받아요</span></li>
+    </ol>
+  </div>
+</section>
+
+<footer class="ft">
+  <div class="wrap ft-in">
+    <div class="ft-brand">
+      <span class="logo">프롬잇<span class="caret" aria-hidden="true"></span></span>
+      <p>생활 실전 프롬프트 마켓</p>
+    </div>
+    <div class="ft-notes">
+      <p>프롬잇의 프롬프트는 자료를 정리하도록 돕는 도구예요. 법률·세무·투자 자문을 대신하지 않으니, 중요한 결정은 최신 공식 자료와 전문가 확인을 거치세요.</p>
+      <p>이 페이지는 서비스 시안이에요. 상품, 판매자, 가격, 평점은 모두 예시 데이터입니다.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="dTitle">
+  <div class="dlg">
+    <div class="dlg-top">
+      <span class="crumb" id="dCrumb"></span>
+      <button type="button" class="x" data-close aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="dlg-main" id="dMain">
+      <div class="dlg-body">
+        <div class="dh" id="dHead"></div>
+        <p class="d-desc" id="dDesc"></p>
+        <section class="blk">
+          <h3>이런 분께 추천해요</h3>
+          <ul class="checks" id="dWho"></ul>
+        </section>
+        <section class="blk">
+          <h3>프롬프트 미리보기</h3>
+          <div class="pv">
+            <div class="pv-bar"><span>prompt.txt</span><span id="dLines"></span></div>
+            <ol class="pv-lines" id="dPreview"></ol>
+            <div class="pv-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span id="dLock"></span></div>
+          </div>
+        </section>
+        <section class="blk">
+          <h3>이렇게 쓰여요</h3>
+          <div class="ex">
+            <div class="ex-box"><span class="ex-label">붙여넣은 내용</span><p id="dExIn"></p></div>
+            <span class="ex-arrow" aria-hidden="true">→</span>
+            <div class="ex-box ex-out"><span class="ex-label">받는 결과</span><p id="dExOut"></p></div>
+          </div>
+        </section>
+        <p class="d-note" id="dNote" hidden>이 프롬프트는 자료를 정리하도록 돕는 도구예요. 법률·세무 자문을 대신하지 않으니, 중요한 결정은 최신 공식 자료와 전문가 확인을 거치세요.</p>
+      </div>
+      <aside class="dlg-buy" aria-label="패키지 선택">
+        <div class="tiers" role="radiogroup" aria-label="패키지">
+          <input type="radio" name="tier" id="tier-basic" value="0" checked><label for="tier-basic">베이직</label>
+          <input type="radio" name="tier" id="tier-standard" value="1"><label for="tier-standard">스탠다드</label>
+          <input type="radio" name="tier" id="tier-premium" value="2"><label for="tier-premium">프리미엄</label>
+        </div>
+        <div class="tier-card">
+          <div class="tier-price" id="tPrice"></div>
+          <p class="tier-sum" id="tSum"></p>
+          <ul class="tier-incl" id="tIncl"></ul>
+          <dl class="tier-meta">
+            <div><dt>열람</dt><dd>구매 즉시</dd></div>
+            <div><dt>개정 업데이트</dt><dd id="tUpd"></dd></div>
+          </dl>
+        </div>
+        <div class="buy-actions">
+          <button type="button" class="btn btn-primary btn-lg" data-toast="buy">구매하기</button>
+          <button type="button" class="btn btn-line btn-lg" data-toast="ask">판매자에게 문의</button>
+        </div>
+        <div class="seller-box" id="dSeller"></div>
+      </aside>
+    </div>
+    <div class="dlg-bar">
+      <div class="bar-info"><span id="bTier"></span><b id="bPrice"></b></div>
+      <button type="button" class="btn btn-primary" data-toast="buy">구매하기</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" popover="manual"></div>
+
+<script>
+(() => {
+  const PATHS = {
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+    wallet: '<rect x="3" y="6.5" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M6.5 6.5 15 3.8l1.2 2.7"/><circle cx="16.5" cy="15" r="1.1" fill="currentColor" stroke="none"/>',
+    receipt: '<path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
+    doc: '<path d="M7 3.5h7l4 4v13H7z"/><path d="M14 3.5v4h4"/><path d="m9.8 14.2 1.9 1.9 3.3-3.8"/>',
+    brief: '<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M9 7.5v-2a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 12.5h18"/>',
+    family: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="10.5" r="2.2"/><path d="M3.5 20c.4-3.3 2.6-5.5 5.5-5.5s5.1 2.2 5.5 5.5"/><path d="M15.6 20c.3-2 1.1-3.4 2.3-3.9 1.6.3 2.6 1.8 2.6 3.9"/>',
+    trend: '<path d="M4 17l5-5 4 4 7-7.5"/><path d="M15 8.5h5v5"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  };
+  const svg = (name, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name]}</svg>`;
+  const HEART = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+  const CATS = [
+    { id: 'all', label: '전체', icon: 'grid', hue: 'var(--ink-2)' },
+    { id: 'home', label: '부동산·주거', icon: 'home', hue: '#2F7CF6', badge: '인기' },
+    { id: 'budget', label: '예산·가계부', icon: 'wallet', hue: '#0FA37F' },
+    { id: 'tax', label: '세금·연말정산', icon: 'receipt', hue: '#E0861B', badge: '시즌' },
+    { id: 'legal', label: '계약·생활법률', icon: 'doc', hue: '#7C5CE0' },
+    { id: 'career', label: '커리어·이직', icon: 'brief', hue: '#0E97A8' },
+    { id: 'family', label: '결혼·육아', icon: 'family', hue: '#E0457B' },
+    { id: 'side', label: '부업·수익화', icon: 'trend', hue: '#E5603A', badge: 'NEW' },
+  ];
+
+  const P = [
+    { id: 'jeonse-check', cat: 'home', title: '등기부등본 붙여넣는 전세 계약 안전진단', seller: '전세탐정', price: 9900, rating: 4.9, reviews: 312, badge: 'BEST',
+      thumb: { v: 'doc', bg: '#163E7A', fg: '#FFFFFF', ac: '#FFD84D', h: ['전세 계약', '안전진단'], s: '등기부등본 3분 분석' },
+      desc: '등기부등본과 매매 시세, 보증금만 붙여넣으면 전세가율, 선순위 채권, 신탁·가압류 여부를 위험도별로 정리해 줘요.',
+      who: ['첫 전세 계약을 앞두고 등기부등본 읽는 법을 모르는 분', '가계약금 보내기 전에 한 번 더 확인하고 싶은 분', '부모님이나 동생의 계약을 대신 봐 줘야 하는 분'],
+      prompt: [
+        '너는 주택임대차 계약 전 위험을 점검하는 도우미야.',
+        '아래 [등기부등본 갑구·을구], [매매 시세], [보증금]을 읽고 다음 순서로 정리해 줘.',
+        '1. 소유자와 계약 상대방이 같은지 확인할 항목',
+        '2. 전세가율 = 보증금 ÷ 매매 시세 (%)',
+        '3. 을구 근저당 채권최고액 합계 + 보증금이 시세의 몇 %인지',
+        '4. 신탁, 가압류, 가처분, 경매개시결정 기재 여부',
+        '5. 항목별 위험도를 [양호/주의/위험]으로 표시하고 근거를 한 줄씩',
+        '6. 계약 전에 집주인에게 요청할 서류와 특약 문구 3개',
+        '마지막에 "법률 자문이 아니며 최종 확인은 전문가와 하세요"를 붙여 줘.',
+      ], show: 3,
+      ex: { in: '을구 근저당 채권최고액 9,600만원 · 매매 시세 3억 · 보증금 2억 5천', out: '전세가율 83%(위험), 보증금+채권최고액이 시세의 115%(위험). 감액 협상이나 보증보험 가입 가능 여부부터 확인하라는 체크리스트까지 받아요.' } },
+
+    { id: 'special-terms', cat: 'home', title: '전세사기 막는 계약서 특약 문구 생성기', seller: '계약서돋보기', price: 6900, rating: 4.8, reviews: 187,
+      thumb: { v: 'poster', bg: '#FFE6D3', fg: '#3A1B0B', ac: '#D4501F', h: ['특약 한 줄이', '보증금 지킨다'], s: '상황별 특약 40종' },
+      desc: '내 계약 상황을 입력하면 계약서에 넣을 특약 문구와 집주인에게 보낼 요청 메시지를 같이 만들어 줘요.',
+      who: ['근저당이 있는 집이라 불안한 분', '중개사가 써 준 특약이 충분한지 모르겠는 분', '집주인에게 특약 추가를 어떻게 말할지 막막한 분'],
+      prompt: [
+        '너는 임차인 입장에서 계약서 특약을 검토하는 도우미야.',
+        '[계약 조건]과 [등기부등본 요약]을 보고 임차인 보호에 필요한 특약을 골라 줘.',
+        '각 특약은 ① 계약서에 옮길 문구 ② 필요한 이유 ③ 집주인이 거절할 때 대안 순서로 써.',
+        '잔금일까지 권리 변동 금지, 대출·보증보험 불가 시 계약 해제, 근저당 말소 조건은 꼭 검토해.',
+        '마지막으로 집주인에게 보낼 정중한 요청 메시지를 카톡 길이로 써 줘.',
+      ], show: 2,
+      ex: { in: '근저당 1억 있음, 잔금일에 말소 예정이라고 함', out: '"임대인은 잔금일까지 근저당권을 말소하며, 이행하지 않으면 임차인은 계약을 해제할 수 있다" 외 특약 4개와 요청 메시지 초안' } },
+
+    { id: 'house-tour', cat: 'home', title: '집 보러 갈 때 쓰는 임장 체크리스트 메이커', seller: '발품연구소', price: 4900, rating: 4.8, reviews: 96, badge: 'NEW',
+      thumb: { v: 'chat', bg: '#E3F3E8', fg: '#0E3B22', ac: '#17864A', h: ['집 보러 갈 때', '이것만 체크'], s: '현장 질문 30개' },
+      desc: '매물 정보를 넣으면 현장에서 확인할 것, 중개사에게 물어볼 질문, 사진으로 남길 곳을 순서대로 뽑아 줘요.',
+      who: ['하루에 집을 여러 곳 보러 가는 분', '수압·곰팡이·소음 같은 걸 매번 깜빡하는 분', '처음 자취방을 구하는 사회초년생'],
+      prompt: [
+        '너는 집을 보러 가는 세입자를 돕는 체크리스트 작성자야.',
+        '[주소, 층수, 준공연도, 방향, 보증금/월세]를 보고 현장 체크리스트를 만들어 줘.',
+        '구성: 들어가기 전(외관·주차·엘리베이터) → 집 안(수압·배수·곰팡이·창호·소음) → 중개사 질문 → 사진 남길 곳.',
+        '준공 20년 이상이면 배관·누수 항목을 늘리고, 저층이면 방범·습기 항목을 추가해.',
+        '각 항목은 체크박스 형식으로, 현장에서 10초 안에 확인할 수 있게 짧게 써 줘.',
+      ], show: 2,
+      ex: { in: '2004년 준공 빌라 2층, 북향, 보증금 1억', out: '"수전 두 개를 동시에 틀어 수압 확인", "북향 창 아래 벽지 들뜸 확인" 등 32개 항목' } },
+
+    { id: 'rent-vs-buy', cat: 'home', title: '전세·월세·매매 월 비용 비교 계산 프롬프트', seller: '집값계산기', price: 5900, rating: 4.7, reviews: 143,
+      thumb: { v: 'poster', bg: '#1C1F2A', fg: '#F3F4F7', ac: '#7FE3BC', h: ['전세·월세·매매', '월 비용 비교'], s: '기회비용까지 계산' },
+      desc: '보증금, 월세, 대출 금리, 예금 금리를 넣으면 세 가지 선택지의 실제 월 비용을 표 하나로 비교해 줘요.',
+      who: ['전세 대출 이자와 월세 중 뭐가 싼지 헷갈리는 분', '재계약 시점에 이사를 고민하는 분', '매매를 고민하지만 계산이 막막한 분'],
+      prompt: [
+        '너는 주거비를 비교하는 재무 계산 도우미야.',
+        '[전세 보증금·대출액·금리], [월세 보증금·월세], [매매가·주담대·금리·기간], [예금 금리]를 받아.',
+        '월 비용 = 대출이자 + 월세 + 묶인 자기자본의 기회비용(예금 금리 기준)으로 계산해.',
+        '매매는 취득세·중개보수·재산세를 월 단위로 나눠 더하고, 집값 변동은 0%와 ±3% 경우로 따로 보여 줘.',
+        '결과는 표 하나와 세 줄 요약으로, 가정한 숫자는 모두 표 아래에 적어 줘.',
+      ], show: 2,
+      ex: { in: '전세 2억(대출 1.4억, 4.2%) / 월세 보증금 3천에 80만 / 예금 3%', out: '전세 월 약 64만원, 월세 월 약 88만원. 이 가정에서는 전세가 월 24만원 적게 들어요.' } },
+
+    { id: 'card-leak', cat: 'budget', title: '카드 내역으로 새는 돈 찾는 가계부 분석', seller: '월급쪼개기연구소', price: 5900, rating: 4.9, reviews: 421, badge: 'BEST',
+      thumb: { v: 'chat', bg: '#FFF2BF', fg: '#2A2200', ac: '#946800', h: ['이번 달', '어디서 샜지?'], s: '카드 내역 자동 분류' },
+      desc: '카드사 앱에서 복사한 이용 내역을 붙여넣으면 카테고리별로 나누고, 줄일 수 있는 지출 TOP 5를 찾아 줘요.',
+      who: ['가계부를 써 보려다 매번 포기한 분', '월급이 어디로 사라지는지 모르겠는 분', '배달·구독 지출을 숫자로 보고 싶은 분'],
+      prompt: [
+        '너는 개인 지출을 분석하는 가계부 코치야.',
+        '아래 [카드 이용 내역]을 식비·배달·교통·쇼핑·구독·경조사·기타로 분류해 줘.',
+        '같은 가맹점 반복 결제, 매달 같은 날 빠지는 정기결제, 새벽 시간대 결제를 따로 표시해.',
+        '카테고리별 합계와 비율을 표로 보여 주고, 줄일 수 있는 항목 TOP 5와 예상 절감액을 적어.',
+        '잔소리 말고, 다음 달에 바로 해 볼 행동 세 가지로 마무리해.',
+      ], show: 2,
+      ex: { in: '11월 카드 내역 142건 붙여넣기', out: '배달 31만원(18%), 안 쓰는 구독 3개 2만 7천원. 다음 달 예상 절감액 약 14만원' } },
+
+    { id: 'salary-split', cat: 'budget', title: '사회초년생 첫 월급 통장 쪼개기 설계', seller: '월급쪼개기연구소', price: 4900, rating: 4.8, reviews: 265,
+      thumb: { v: 'poster', bg: '#DCE9FF', fg: '#0D2858', ac: '#2A68E0', h: ['첫 월급', '통장 쪼개기'], s: '월급날 자동이체표' },
+      desc: '월급과 고정비를 넣으면 생활비·비상금·저축 통장으로 나누는 금액과 자동이체 날짜를 짜 줘요.',
+      who: ['첫 월급을 받았는데 어디서부터 할지 모르는 분', '저축을 하는데도 잔고가 늘지 않는 분', '비상금 규모를 정하고 싶은 분'],
+      prompt: [
+        '너는 사회초년생의 돈 관리 루틴을 설계하는 코치야.',
+        '[세후 월급, 월급날, 고정비 목록, 현재 저축액, 1년 안에 쓸 큰돈]을 받아.',
+        '통장을 생활비·고정비·비상금·저축·자기계발로 나누고 각 금액과 비율을 정해 줘.',
+        '비상금 목표는 고정비 3~6개월치로 잡고, 목표까지 몇 달 걸리는지 계산해.',
+        '월급날 기준 자동이체 일정표와, 지출이 넘쳤을 때 쓸 규칙 세 가지를 같이 줘.',
+      ], show: 2,
+      ex: { in: '세후 260만원, 월급날 25일, 월세 55만원', out: '생활비 70 · 고정비 75 · 저축 90 · 비상금 15 · 자기계발 10(만원). 비상금 목표까지 15개월' } },
+
+    { id: 'yearend-check', cat: 'tax', title: '연말정산 공제 누락 체크 프롬프트', seller: '13월의월급', price: 6900, rating: 4.9, reviews: 508, badge: '시즌',
+      thumb: { v: 'doc', bg: '#0E5A47', fg: '#FFFFFF', ac: '#FFE27A', h: ['연말정산', '빠진 공제 찾기'], s: '간소화 밖 공제 체크' },
+      desc: '질문에 답하면 간소화 자료에 안 잡히는 공제 항목과 회사에 따로 낼 서류를 정리해 줘요.',
+      who: ['매년 회사가 주는 대로만 연말정산 하는 분', '월세·안경처럼 따로 챙겨야 하는 지출이 있는 분', '올해 이직·결혼·출산 같은 변화가 있었던 분'],
+      prompt: [
+        '너는 근로소득자의 연말정산 준비를 돕는 체크리스트 도우미야.',
+        '질문을 하나씩 해서 [이직 여부, 부양가족, 주거 형태, 의료비, 교육비, 기부, 연금저축·IRP]를 파악해.',
+        '홈택스 간소화 자료에 자동으로 잡히지 않는 항목을 골라, 필요한 증빙 서류와 받는 곳을 표로 정리해.',
+        '공제 한도와 요건은 해마다 바뀌니 국세청 최신 안내에서 확인하라는 문장을 항목마다 붙여.',
+        '끝으로 회사 제출 마감 전까지 할 일을 날짜순으로 정리해 줘.',
+      ], show: 2,
+      ex: { in: '올해 7월 이직, 월세 거주, 안경 구입', out: '전 직장 원천징수영수증, 월세 세액공제 서류(임대차계약서·이체 내역), 안경 구입 영수증을 따로 내라는 체크리스트' } },
+
+    { id: 'freelancer-tax', cat: 'tax', title: '프리랜서 종합소득세 경비 정리 프롬프트', seller: '13월의월급', price: 9900, rating: 4.8, reviews: 132,
+      thumb: { v: 'poster', bg: '#26213D', fg: '#F2EFFF', ac: '#B8A4FF', h: ['프리랜서', '경비 정리'], s: '5월 신고 전 정리' },
+      desc: '1년치 지출 내역을 붙여넣으면 경비로 볼 만한 항목, 증빙이 부족한 항목, 5월 신고 전 할 일을 나눠 줘요.',
+      who: ['3.3% 떼이고 일하는 프리랜서', '영수증은 모았는데 정리를 못 한 분', '장부 작성 방식을 처음 알아보는 분'],
+      prompt: [
+        '너는 프리랜서의 종합소득세 신고 준비를 돕는 정리 도우미야.',
+        '[업종, 연 수입, 지출 내역]을 받아서 지출을 업무 관련 높음·애매함·개인 지출로 나눠 줘.',
+        '애매한 항목은 업무 관련성을 설명하려면 어떤 기록이 필요한지 적어.',
+        '단순경비율·기준경비율·장부 작성은 개념만 설명하고, 정확한 판단은 세무 전문가 확인이 필요하다고 표시해.',
+        '5월 신고 전까지 월별로 할 일을 정리해 줘.',
+      ], show: 2,
+      ex: { in: '영상 편집 프리랜서, 연 수입 4,200만원, 지출 210건', out: '업무 관련 높음 1,380만원, 애매함 260만원(장비 사용 기록 필요), 개인 지출은 제외' } },
+
+    { id: 'deposit-letter', cat: 'legal', title: '보증금 반환 내용증명 작성 도우미', seller: '계약서돋보기', price: 7900, rating: 4.8, reviews: 154,
+      thumb: { v: 'doc', bg: '#EDEDE6', fg: '#1C1C18', ac: '#B83324', h: ['보증금 반환', '내용증명'], s: 'A4 한 장 초안' },
+      desc: '계약 정보와 지금까지 연락한 내용을 넣으면 내용증명 초안과 이후 절차 체크리스트를 만들어 줘요.',
+      who: ['계약 만료가 다가오는데 집주인이 연락을 피하는 분', '이사 날짜는 정했는데 보증금 반환이 불투명한 분', '내용증명을 처음 써 보는 분'],
+      prompt: [
+        '너는 임차인이 보증금 반환을 요청하는 내용증명 초안을 쓰는 도우미야.',
+        '[당사자 정보, 주소, 계약기간, 보증금, 만료 통지 날짜와 방법, 연락 기록]을 받아.',
+        '사실관계는 날짜순으로, 요구사항은 금액과 기한을 숫자로 분명히 써.',
+        '감정적인 표현은 빼고, 기한 내 미반환 시 검토할 절차(임차권등기명령, 지급명령 등)는 이름만 안내해.',
+        '초안 아래에 우체국 발송 방법과 보관할 서류 목록을 붙이고, 법률 자문이 아니라는 문장을 넣어 줘.',
+      ], show: 2,
+      ex: { in: '2027.1.31 만료, 2026.11.20 문자로 만료 통지, 보증금 1억 2천', out: 'A4 한 장 분량 초안과 임차권등기명령 신청 전에 챙길 서류 6가지' } },
+
+    { id: 'labor-contract', cat: 'legal', title: '근로계약서 사인 전 독소조항 체크', seller: '퇴근후노무', price: 4900, rating: 4.7, reviews: 77, badge: 'NEW',
+      thumb: { v: 'chat', bg: '#E5ECF5', fg: '#12233A', ac: '#3463A8', h: ['사인하기 전에', '이 조항 확인'], s: '조항별 쉬운 말 요약' },
+      desc: '근로계약서 내용을 붙여넣으면 확인이 필요한 조항과 회사에 물어볼 질문을 정리해 줘요.',
+      who: ['첫 출근을 앞둔 분', '포괄임금·수습 조건이 헷갈리는 분', '이직하면서 계약서를 처음 꼼꼼히 보는 분'],
+      prompt: [
+        '너는 근로자 입장에서 근로계약서를 읽어 주는 도우미야.',
+        '아래 [계약서 본문]에서 임금 구성, 포괄임금 여부, 수습 조건, 근로시간·휴게, 연차, 위약금 조항을 찾아 줘.',
+        '각 조항을 쉬운 말로 한 줄 요약하고, 확인이 필요한 부분에는 이유를 붙여.',
+        '회사에 정중하게 물어볼 질문 리스트를 만들고, 최종 판단은 노무 전문가 확인이 필요하다고 적어 줘.',
+      ], show: 2,
+      ex: { in: '계약서 본문 1,800자', out: '"월 고정 연장수당 포함" 포괄임금 조항과 위약금 조항에 확인 필요 표시, 회사에 물어볼 질문 4개' } },
+
+    { id: 'salary-nego', cat: 'career', title: '연봉 협상 전화·메일 스크립트 생성기', seller: '이직코치J', price: 5900, rating: 4.8, reviews: 203,
+      thumb: { v: 'chat', bg: '#17261F', fg: '#E6F6ED', ac: '#5BE0A0', h: ['연봉 협상', '첫 마디부터'], s: '상황별 스크립트 6종' },
+      desc: '현재 연봉, 제안 연봉, 내 성과를 넣으면 희망 연봉의 근거와 상황별 대화 스크립트를 만들어 줘요.',
+      who: ['처우 협의 연락을 앞둔 이직 준비생', '희망 연봉을 말했다가 손해 볼까 걱정되는 분', '카운터 오퍼를 받아 고민 중인 분'],
+      prompt: [
+        '너는 이직자의 처우 협의를 돕는 커리어 코치야.',
+        '[현재 연봉과 구성, 제안 연봉, 직무·연차, 핵심 성과 3개, 다른 오퍼 여부]를 받아.',
+        '희망 연봉과 마지노선을 정하고, 각각의 근거를 숫자 중심으로 정리해.',
+        '① 첫 제안을 받을 때 ② 깎자고 할 때 ③ 다른 조건을 협상할 때 쓸 스크립트를 전화용·메일용으로 나눠 써.',
+        '말투는 공손하지만 물러서지 않는 톤으로 맞춰.',
+      ], show: 2,
+      ex: { in: '현 연봉 5,200만원 / 제안 5,500만원 / 백엔드 6년차', out: '희망 6,000만원, 마지노선 5,700만원. 사이닝 보너스·재택 일수 대안까지 넣은 스크립트 6개' } },
+
+    { id: 'resume-bullets', cat: 'career', title: '경력기술서 성과 문장 변환기', seller: '이직코치J', price: 4900, rating: 4.7, reviews: 119,
+      thumb: { v: 'poster', bg: '#E9ECF1', fg: '#101318', ac: '#D63A2D', h: ['했습니다 말고', '숫자로 쓰세요'], s: '업무 나열 → 성과' },
+      desc: '했던 일을 대충 적으면 상황·행동·결과가 드러나는 경력기술서 문장으로 바꿔 줘요.',
+      who: ['경력기술서가 업무 나열로만 채워진 분', '성과를 숫자로 표현하기 어려운 분', '지원하는 회사마다 문장을 고치기 번거로운 분'],
+      prompt: [
+        '너는 경력기술서를 다듬는 채용 담당자 출신 에디터야.',
+        '[지원 직무, 내가 한 일 메모]를 받아서 각 업무를 상황-행동-결과 한 문장으로 바꿔.',
+        '결과에 숫자가 없으면 시간·비용·건수·비율 중 추정할 수 있는 지표를 질문해서 채워.',
+        '공고 키워드와 겹치는 문장을 위로 올리고, 과장된 표현은 빼 줘.',
+      ], show: 2,
+      ex: { in: '"정산 엑셀 자동화함"', out: '"월 정산 엑셀 작업을 스크립트로 자동화해 처리 시간을 3일에서 4시간으로 줄임"' } },
+
+    { id: 'newlywed-budget', cat: 'family', title: '신혼부부 공동 생활비 합치기 플래너', seller: '둘이서가계부', price: 6900, rating: 4.7, reviews: 88,
+      thumb: { v: 'chat', bg: '#FDE3EC', fg: '#4A0F27', ac: '#C2346B', h: ['우리 돈', '어떻게 합칠까?'], s: '공동 통장 규칙 설계' },
+      desc: '두 사람의 소득과 지출 습관을 넣으면 공동 통장 비율, 각자 용돈, 큰 지출 합의 규칙을 정리해 줘요.',
+      who: ['결혼 전후로 돈 이야기를 꺼내기 어려운 커플', '소득 차이가 있어 반반이 애매한 커플', '공동 통장은 만들었는데 규칙이 없는 부부'],
+      prompt: [
+        '너는 커플의 돈 관리 방식을 중립적으로 정리하는 중재자야.',
+        '[각자 세후 소득, 각자 고정 지출, 부채, 공동 목표]를 받아.',
+        '반반, 소득 비율, 전액 합산 세 방식을 표로 비교하고 우리 상황에 맞는 방식을 이유와 함께 골라 줘.',
+        '공동 통장 금액, 각자 용돈, 상의가 필요한 지출 기준 금액을 정해.',
+        '한 달에 한 번 15분 돈 회의에서 볼 체크리스트도 만들어 줘.',
+      ], show: 2,
+      ex: { in: 'A 320만원, B 240만원 / 공동 목표: 2년 뒤 전세 보증금', out: '소득 비율 57:43 합산 추천, 공동 통장 월 340만원, 30만원 이상 지출은 상의하기' } },
+
+    { id: 'parent-benefits', cat: 'family', title: '우리 집이 받을 수 있는 육아 지원금 찾기', seller: '육아정책맵', price: 3900, rating: 4.9, reviews: 276,
+      thumb: { v: 'doc', bg: '#FFEEDB', fg: '#48280A', ac: '#C96A12', h: ['놓친 육아', '지원금 찾기'], s: '기한순 체크리스트' },
+      desc: '거주 지역, 자녀 나이, 소득 구간을 답하면 확인해 볼 지원 제도와 신청처를 목록으로 정리해 줘요.',
+      who: ['출산을 앞두고 받을 수 있는 지원을 정리하고 싶은 분', '이사 후 지자체 지원이 달라졌는지 궁금한 분', '신청 기한을 놓칠까 걱정되는 분'],
+      prompt: [
+        '너는 출산·육아 지원 제도를 찾아 주는 정리 도우미야.',
+        '[거주 시·군·구, 자녀 수와 나이, 출산 예정일, 맞벌이 여부, 소득 구간]을 하나씩 물어봐.',
+        '중앙정부 제도와 지자체 제도를 나눠 제도 이름·대상·신청처를 표로 정리해.',
+        '금액과 요건은 해마다 바뀌니 정부24, 복지로, 지자체 누리집에서 최신 내용을 확인하라고 항목마다 표시해.',
+        '신청 기한이 있는 제도는 날짜순으로 맨 위에 올려 줘.',
+      ], show: 2,
+      ex: { in: '서울 ○○구, 첫째 출산 예정 2027년 3월, 맞벌이', out: '출생 직후 신청할 제도 5개, 구청 자체 제도 2개를 기한순으로 정리한 체크리스트' } },
+
+    { id: 'coupang-review', cat: 'side', title: '쿠팡파트너스 리뷰글 초안 (대가성 문구 포함)', seller: '부업실험실', price: 9900, rating: 4.8, reviews: 341, badge: 'BEST',
+      thumb: { v: 'chat', bg: '#111622', fg: '#F8FAFC', ac: '#FF8A50', h: ['검색에 걸리는', '리뷰글 구조'], s: '대가성 문구 자동' },
+      desc: '상품명과 핵심 스펙을 넣으면 검색 키워드를 살린 리뷰글 구조와 대가성 문구가 들어간 초안을 써 줘요.',
+      who: ['쿠팡파트너스를 시작했는데 글 쓰는 데 오래 걸리는 분', '리뷰글이 광고처럼 보여서 고민인 분', '대가성 문구를 자꾸 빠뜨리는 분'],
+      prompt: [
+        '너는 실사용 후기형 블로그 글을 쓰는 에디터야.',
+        '[상품명, 가격대, 핵심 스펙 5개, 직접 써 본 느낌, 아쉬운 점]을 받아.',
+        '검색 키워드를 제목과 첫 문단에 자연스럽게 넣고, 아쉬운 점과 비추천 대상도 꼭 넣어.',
+        '글 맨 위에 쿠팡 파트너스 활동으로 수수료를 받는다는 대가성 문구를 넣어.',
+        '직접 써 보지 않은 내용은 지어내지 말고 [직접 확인 필요]로 표시해 줘.',
+      ], show: 2,
+      ex: { in: '무선 청소기, 20만원대, 흡입력·무게·배터리', out: '제목 3안, 본문 1,800자 초안, 비추천 대상 2가지, 대가성 문구까지 포함' } },
+
+    { id: 'comment-dm', cat: 'side', title: '"댓글 달면 DM" 인스타 이벤트 문구 세트', seller: '부업실험실', price: 3900, rating: 4.7, reviews: 158, badge: 'NEW',
+      thumb: { v: 'poster', bg: '#FFDDE9', fg: '#4A0A24', ac: '#D42A6E', h: ['댓글 달면', 'DM 드려요'], s: '자동 DM 문구까지' },
+      desc: '나눠 줄 자료를 설명하면 릴스 첫 화면 문구, 캡션, 댓글 유도 문장, 자동 DM 메시지를 한 세트로 만들어 줘요.',
+      who: ['무료 자료로 팔로워를 모으려는 크리에이터', '댓글 이벤트를 했는데 반응이 약했던 분', 'DM 문구를 매번 새로 쓰기 번거로운 분'],
+      prompt: [
+        '너는 인스타그램 릴스 마케팅 카피라이터야.',
+        '[나눠 줄 자료, 타깃, 계정 톤, 댓글 키워드]를 받아.',
+        '릴스 첫 화면 문구 3안, 캡션, 댓글 유도 문장, 자동 DM 1차·2차 메시지, 팔로우 유도 문장을 만들어.',
+        '과장 표현은 빼고, 자료를 받은 뒤 저장·공유·프로필 링크로 이어지게 써 줘.',
+      ], show: 2,
+      ex: { in: '전세 계약 체크리스트 PDF / 20대 사회초년생', out: '"댓글에 ‘전세’ 남기면 체크리스트 보내드려요" 외 문구 9개' } },
+  ];
+
+  const ROW1 = ['jeonse-check', 'special-terms', 'house-tour', 'rent-vs-buy'];
+  const ROW2 = ['yearend-check', 'freelancer-tax', 'card-leak', 'salary-split'];
+  const NOTE_CATS = new Set(['home', 'tax', 'legal', 'family']);
+  const TIERS = [
+    { name: '베이직', mult: 1, sum: '프롬프트만 바로 쓰고 싶은 분', incl: ['전체 프롬프트', '입력 예시가 담긴 사용 가이드'], upd: '없음' },
+    { name: '스탠다드', mult: 2, sum: '결과 예시를 보고 따라 하고 싶은 분', incl: ['전체 프롬프트', '사용 가이드', '실제 결과 예시 3종', '체크리스트 PDF'], upd: '3개월' },
+    { name: '프리미엄', mult: 4, sum: '내 상황에 맞게 다듬고 싶은 분', incl: ['전체 프롬프트', '사용 가이드', '실제 결과 예시 3종', '체크리스트 PDF', '판매자 1:1 질문 3회'], upd: '1년' },
+  ];
+  const MSG = {
+    buy: '시안이라 결제는 아직 연결되지 않았어요',
+    ask: '시안이라 문의하기는 아직 연결되지 않았어요',
+    login: '시안이라 로그인은 아직 연결되지 않았어요',
+    seller: '판매자 등록은 정식 오픈 때 열려요',
+  };
+
+  const byId = Object.fromEntries(P.map(p => [p.id, p]));
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const catLabel = id => (CATS.find(c => c.id === id) || {}).label || '';
+  const tierPrice = (p, t) => t.mult === 1 ? p.price : Math.round(p.price * t.mult / 1000) * 1000 - 100;
+  const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+  const state = { cat: 'all', q: '', sort: 'popular' };
+  let saved = new Set();
+  try {
+    const raw = localStorage.getItem('promit.saved.v1');
+    if (raw) saved = new Set(JSON.parse(raw).filter(id => byId[id]));
+  } catch (e) {}
+  const persist = () => { try { localStorage.setItem('promit.saved.v1', JSON.stringify([...saved])); } catch (e) {} };
+
+  function badgeHTML(b) {
+    if (!b) return '';
+    const cls = b === 'BEST' ? 'badge-best' : b === 'NEW' ? 'badge-new' : 'badge-season';
+    return `<span class="badge ${cls}">${esc(b)}</span>`;
+  }
+
+  function thumbHTML(p) {
+    const t = p.thumb;
+    let deco = '';
+    if (t.v === 'poster') deco = '<i class="th-circle"></i>';
+    if (t.v === 'doc') deco = `<div class="th-doc"><i></i><i></i><i></i><i></i><i></i><span class="th-stamp">${svg('check', 3)}</span></div>`;
+    if (t.v === 'chat') deco = '<div class="th-chat"><i class="b1"></i><i class="b2"><i></i><i></i><i></i></i></div>';
+    return `<div class="thumb" style="--tb:${t.bg};--tf:${t.fg};--ta:${t.ac}" aria-hidden="true"><p class="th-h"><span>${esc(t.h[0])}</span><span class="hl">${esc(t.h[1])}</span></p>${deco}<span class="th-s">${esc(t.s)}</span></div>`;
+  }
+
+  function cardHTML(p) {
+    return `<article class="card">
+      ${thumbHTML(p)}
+      <button type="button" class="card-hit" data-open="${p.id}" aria-label="${esc(p.title)} 자세히 보기"></button>
+      <button type="button" class="save" data-save="${p.id}" aria-pressed="${saved.has(p.id)}" aria-label="찜하기">${HEART}</button>
+      <div class="card-body">
+        <div class="badges">${badgeHTML(p.badge)}</div>
+        <h3 class="card-title">${esc(p.title)}</h3>
+        <div class="rating"><span class="st" aria-hidden="true">★</span><span class="sr">평점</span>${p.rating.toFixed(1)}<span class="cnt">(${p.reviews.toLocaleString('ko-KR')})</span></div>
+        <div class="price">${won(p.price)}~</div>
+        <div class="seller"><span class="ava" aria-hidden="true">${esc(p.seller[0])}</span>${esc(p.seller)}</div>
+      </div>
+    </article>`;
+  }
+
+  const hay = p => (p.title + p.desc + p.seller + catLabel(p.cat) + p.thumb.h.join('') + p.thumb.s).toLowerCase().replace(/\s+/g, '');
+
+  function list() {
+    let arr = P.slice();
+    if (state.cat === 'saved') arr = arr.filter(p => saved.has(p.id));
+    else if (state.cat !== 'all') arr = arr.filter(p => p.cat === state.cat);
+    if (state.q) {
+      const q = state.q.toLowerCase().replace(/\s+/g, '');
+      arr = arr.filter(p => hay(p).includes(q));
+    }
+    const idx = p => P.indexOf(p);
+    const s = state.sort;
+    arr.sort((a, b) =>
+      s === 'rating' ? (b.rating - a.rating) || (b.reviews - a.reviews)
+      : s === 'price' ? (a.price - b.price) || (b.reviews - a.reviews)
+      : s === 'new' ? ((b.badge === 'NEW') - (a.badge === 'NEW')) || (idx(a) - idx(b))
+      : b.reviews - a.reviews);
+    return arr;
+  }
+
+  function renderGrid() {
+    const arr = list();
+    $('grid').innerHTML = arr.map(cardHTML).join('');
+    $('gridCount').textContent = arr.length;
+    $('gridTitle').textContent = state.q ? `‘${state.q}’ 검색 결과`
+      : state.cat === 'saved' ? '찜한 프롬프트'
+      : state.cat === 'all' ? '전체 프롬프트' : catLabel(state.cat);
+    $('clearQ').hidden = !state.q;
+    $('empty').hidden = arr.length > 0;
+    $('emptyMsg').textContent = state.cat === 'saved' && !state.q
+      ? '아직 찜한 프롬프트가 없어요. 카드 오른쪽 위 하트를 눌러 담아 보세요.'
+      : '조건에 맞는 프롬프트가 아직 없어요. 다른 키워드로 찾아보거나 전체를 둘러보세요.';
+    document.querySelectorAll('#catbar [data-cat], #tiles [data-cat]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat));
+    });
+  }
+
+  function renderStatic() {
+    $('catbar').innerHTML = CATS.map(c => `<button type="button" class="cat-tab" data-cat="${c.id}" data-jump aria-pressed="false">${esc(c.label)}</button>`).join('');
+    $('tiles').innerHTML = CATS.map(c => {
+      const bcls = c.badge === '시즌' ? ' season' : c.badge === 'NEW' ? ' new' : '';
+      return `<button type="button" class="tile" data-cat="${c.id}" data-jump aria-pressed="false" style="--hue:${c.hue}">
+        ${c.badge ? `<span class="tile-badge${bcls}">${esc(c.badge)}</span>` : ''}
+        <span class="tile-ic">${svg(c.icon)}</span>
+        <span class="tile-label">${esc(c.label).replace('·', '·<wbr>')}</span>
+      </button>`;
+    }).join('');
+    $('row1').innerHTML = ROW1.map(id => cardHTML(byId[id])).join('');
+    $('row2').innerHTML = ROW2.map(id => cardHTML(byId[id])).join('');
+    $('savedCount').textContent = saved.size;
+  }
+
+  const inputs = [$('q-top'), $('q-hero')];
+  function syncInputs(except) { inputs.forEach(i => { if (i !== except) i.value = state.q; }); }
+  function setCat(c) { state.cat = c; state.q = ''; syncInputs(); renderGrid(); }
+  function setQ(v, except) { state.q = v.trim(); if (state.q) state.cat = 'all'; syncInputs(except); renderGrid(); }
+  function jump() { $('all').scrollIntoView({ behavior: motion(), block: 'start' }); }
+
+  /* toast (popover keeps it above the open dialog) */
+  const T = $('toast');
+  let tt;
+  function toast(msg) {
+    T.textContent = msg;
+    try { if (T.matches(':popover-open')) T.hidePopover(); T.showPopover(); } catch (e) {}
+    void T.offsetWidth;
+    T.classList.add('show');
+    clearTimeout(tt);
+    tt = setTimeout(() => {
+      T.classList.remove('show');
+      setTimeout(() => { try { T.hidePopover(); } catch (e) {} }, 220);
+    }, 2200);
+  }
+
+  function toggleSave(id) {
+    const on = !saved.has(id);
+    on ? saved.add(id) : saved.delete(id);
+    persist();
+    document.querySelectorAll(`[data-save="${id}"]`).forEach(b => b.setAttribute('aria-pressed', String(on)));
+    $('savedCount').textContent = saved.size;
+    toast(on ? '찜 목록에 담았어요' : '찜 목록에서 뺐어요');
+    if (state.cat === 'saved') renderGrid();
+  }
+
+  /* detail dialog */
+  const dlg = $('detail');
+  let current = null;
+  let lastFocus = null;
+
+  function updateTier() {
+    if (!current) return;
+    const checked = dlg.querySelector('input[name="tier"]:checked');
+    const t = TIERS[Number(checked ? checked.value : 0)];
+    const price = won(tierPrice(current, t));
+    $('tPrice').textContent = price;
+    $('tSum').textContent = t.sum;
+    $('tIncl').innerHTML = t.incl.map(x => `<li>${svg('check', 2.4)}<span>${esc(x)}</span></li>`).join('');
+    $('tUpd').textContent = t.upd;
+    $('bTier').textContent = t.name;
+    $('bPrice').textContent = price;
+  }
+
+  function openDetail(id, fromHash) {
+    const p = byId[id];
+    if (!p) return;
+    current = p;
+    $('dCrumb').textContent = catLabel(p.cat);
+    $('dHead').innerHTML = `${thumbHTML(p)}
+      <div class="dh-text">
+        <div class="badges">${badgeHTML(p.badge)}</div>
+        <h2 id="dTitle">${esc(p.title)}</h2>
+        <div class="dh-meta">
+          <span class="rating"><span class="st" aria-hidden="true">★</span><span class="sr">평점</span>${p.rating.toFixed(1)}<span class="cnt">(${p.reviews.toLocaleString('ko-KR')})</span></span>
+          <span class="seller"><span class="ava" aria-hidden="true">${esc(p.seller[0])}</span>${esc(p.seller)}</span>
+        </div>
+      </div>`;
+    $('dDesc').textContent = p.desc;
+    $('dWho').innerHTML = p.who.map(w => `<li><span class="ck">${svg('check', 3)}</span><span>${esc(w)}</span></li>`).join('');
+    const hidden = p.prompt.length - p.show;
+    $('dPreview').innerHTML = p.prompt.map((l, i) => i < p.show
+      ? `<li><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`
+      : `<li class="lk" aria-hidden="true"><span class="ln-no">${i + 1}</span><span class="ln-tx">${esc(l)}</span></li>`).join('');
+    $('dLines').textContent = `${p.prompt.length}줄`;
+    $('dLock').textContent = `나머지 ${hidden}줄은 구매하면 바로 열려요`;
+    $('dExIn').textContent = p.ex.in;
+    $('dExOut').textContent = p.ex.out;
+    $('dNote').hidden = !NOTE_CATS.has(p.cat);
+    const n = P.filter(x => x.seller === p.seller).length;
+    $('dSeller').innerHTML = `<span class="ava" aria-hidden="true">${esc(p.seller[0])}</span><div><b>${esc(p.seller)}</b>이 판매자의 프롬프트 ${n}개</div>`;
+    $('tier-basic').checked = true;
+    updateTier();
+    $('dMain').scrollTop = 0;
+    dlg.querySelector('.dlg-body').scrollTop = 0;
+    if (!dlg.open) {
+      lastFocus = document.activeElement;
+      dlg.showModal();
+      dlg.querySelector('[data-close]').focus();
+    }
+    if (!fromHash && location.hash !== '#p-' + id) location.hash = 'p-' + id;
+  }
+
+  dlg.addEventListener('change', e => { if (e.target.name === 'tier') updateTier(); });
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => {
+    current = null;
+    if (/^#p-/.test(location.hash)) {
+      try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+    }
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  });
+
+  function fromHash() {
+    const m = location.hash.match(/^#p-([a-z0-9-]+)$/);
+    if (m && byId[m[1]]) {
+      if (!(dlg.open && current && current.id === m[1])) openDetail(m[1], true);
+    } else if (dlg.open) {
+      dlg.close();
+    }
+  }
+  addEventListener('hashchange', fromHash);
+
+  /* events */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.open) { openDetail(d.open); return; }
+    if (d.save) { toggleSave(d.save); return; }
+    if (d.cat) { setCat(d.cat); if ('jump' in d) jump(); return; }
+    if (d.q) { setQ(d.q); jump(); return; }
+    if (d.toast) { toast(MSG[d.toast]); return; }
+    if ('reset' in d) { setCat('all'); return; }
+    if ('close' in d) { dlg.close(); return; }
+    if ('jumpSell' in d) { $('sell').scrollIntoView({ behavior: motion(), block: 'start' }); return; }
+    if ('focusSearch' in d) {
+      window.scrollTo({ top: 0, behavior: motion() });
+      setTimeout(() => $('q-hero').focus({ preventScroll: true }), 300);
+      return;
+    }
+    if ('home' in d) { e.preventDefault(); setCat('all'); window.scrollTo({ top: 0, behavior: motion() }); }
+  });
+
+  document.querySelectorAll('.js-search').forEach(f => {
+    const input = f.querySelector('input');
+    f.addEventListener('submit', e => { e.preventDefault(); setQ(input.value, input); jump(); });
+    input.addEventListener('input', () => setQ(input.value, input));
+  });
+  $('sort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+
+  renderStatic();
+  renderGrid();
+  fromHash();
+})();
+</script>
+</body>
+</html>
